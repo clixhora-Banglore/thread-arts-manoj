@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf6f0;
+    color: #111111;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #8b2fc9;
+    outline-offset: 2px;
+  }
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.03) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native FAQ accordion marker removal */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.heart-glow {
+  filter: drop-shadow(0 0 10px rgba(139, 47, 201, 0.55))
+    drop-shadow(0 0 24px rgba(139, 47, 201, 0.28));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,514 @@
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface ImageAsset {
+  file: string;
+  alt: string;
+  slotLabel: string;
+}
+
+export interface OccasionItem {
+  id: string;
+  title: string;
+  chipLabel: string;
+  image: ImageAsset;
+}
+
+export interface ProcessStep {
+  number: number;
+  title: string;
+  description: string;
+  badges?: string[];
+  image: ImageAsset;
+}
+
+export interface ReelItem {
+  id: string;
+  label: string;
+  url: string;
+  image: ImageAsset;
+  featured?: boolean;
+}
+
+export interface ReviewItem {
+  id: string;
+  quote: string;
+  author: string;
+}
+
+export interface SizeOption {
+  id: string;
+  name: string;
+  price: string;
+  included: string;
+  delivery: string;
+  featured?: boolean;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  defaultOpen?: boolean;
+}
+
+export const SITE = {
+  brandScript: 'Thread Arts',
+  brandSub: 'MANOJ',
+  handle: '@thread_arts_manoj',
+  tagline: 'Every picture holds a story.',
+  handmadeLabel: 'Handmade by Manoj',
+  whatsappUrl: 'https://wa.me/918749041522',
+  instagramUrl: 'https://www.instagram.com/thread_arts_manoj/',
+} as const;
+
+export const NAV = {
+  links: [
+    { label: 'Reactions', href: '#reactions' },
+    { label: 'How It Works', href: '#how-it-works' },
+    { label: 'Sizes', href: '#sizes' },
+    { label: 'Reviews', href: '#reviews' },
+    { label: 'FAQ', href: '#faq' },
+  ] satisfies NavLink[],
+  cta: { label: 'Order Your Memory', href: '#order' },
+  openMenuAria: 'Open menu',
+  closeMenuAria: 'Close menu',
+} as const;
+
+export const HERO = {
+  eyebrow: 'CUSTOM HANDCRAFTED THREAD ART',
+  headlineStart: 'Every picture holds a',
+  headlineAccent: 'story.',
+  body: "Send us a photo you love. Manoj recreates it by hand, one thread at a time. Not just art, it's an emotion.",
+  primaryCta: 'Order on WhatsApp',
+  secondaryCta: 'Watch Reactions',
+  secondaryHref: '#reactions',
+  sizesLink: 'See sizes and prices ↓',
+  sizesHref: '#sizes',
+  image: {
+    file: 'hero-portrait.jpg',
+    alt: 'Large circular black thread portrait on pure white inside a wide white round frame with a red ribbon bow',
+    slotLabel: '[PHOTO: circular thread portrait]',
+  } satisfies ImageAsset,
+} as const;
+
+export const MARQUEE = {
+  ariaLabel: 'Brand promise',
+  phrases: [
+    'UNIQUE GIFTS FOR YOUR PURE EMOTIONS',
+    'MEMORIES MADE TIMELESS',
+    'YOUR PHOTO, IN THREAD',
+  ],
+} as const;
+
+export const BEFORE_AFTER = {
+  headlineStart: 'From photo to',
+  headlineAccent: 'feeling.',
+  caption: 'Drag. This is what your photo becomes.',
+  leftLabel: 'Photo',
+  rightLabel: 'Thread',
+  beforeImage: {
+    file: 'before-photo.jpg',
+    alt: 'Original colour photo of the couple before being recreated in thread',
+    slotLabel: '[PHOTO: original photo]',
+  } satisfies ImageAsset,
+  afterImage: {
+    file: 'after-thread.jpg',
+    alt: 'Finished black thread portrait made from the same photo',
+    slotLabel: '[PHOTO: matching thread art]',
+  } satisfies ImageAsset,
+} as const;
+
+export const OCCASIONS = {
+  headlineStart: 'Who is it',
+  headlineAccent: 'for?',
+  ctaLabel: 'Gift this →',
+  items: [
+    {
+      id: 'partner',
+      title: 'For Your Partner',
+      chipLabel: 'For Your Partner',
+      image: {
+        file: 'occasion-partner.jpg',
+        alt: 'Partner gift thread portrait or couple photo',
+        slotLabel: '[PHOTO: for your partner]',
+      },
+    },
+    {
+      id: 'anniversary',
+      title: 'Anniversary',
+      chipLabel: 'Anniversary',
+      image: {
+        file: 'occasion-anniversary.jpg',
+        alt: 'Anniversary couple gift photo',
+        slotLabel: '[PHOTO: anniversary couple]',
+      },
+    },
+    {
+      id: 'birthday',
+      title: 'Birthday',
+      chipLabel: 'Birthday',
+      image: {
+        file: 'occasion-birthday.jpg',
+        alt: 'Birthday portrait gift moment',
+        slotLabel: '[PHOTO: birthday gift]',
+      },
+    },
+    {
+      id: 'wedding',
+      title: 'Wedding Portrait',
+      chipLabel: 'Wedding Portrait',
+      image: {
+        file: 'occasion-wedding.jpg',
+        alt: 'Wedding couple photo or portrait',
+        slotLabel: '[PHOTO: wedding portrait]',
+      },
+    },
+    {
+      id: 'long-distance',
+      title: 'Long-Distance Love',
+      chipLabel: 'Long-Distance Love',
+      image: {
+        file: 'occasion-long-distance.jpg',
+        alt: 'Portrait for a long-distance love gift',
+        slotLabel: '[PHOTO: long-distance love]',
+      },
+    },
+    {
+      id: 'memory',
+      title: 'A Memory to Keep',
+      chipLabel: 'A Memory to Keep',
+      image: {
+        file: 'occasion-memory.jpg',
+        alt: 'Cherished memory photo to keep as thread art',
+        slotLabel: '[PHOTO: memory to keep]',
+      },
+    },
+  ] satisfies OccasionItem[],
+} as const;
+
+export const PROCESS = {
+  id: 'how-it-works',
+  headlineStart: 'How your memory is',
+  headlineAccent: 'made.',
+  steps: [
+    {
+      number: 1,
+      title: 'Send your photo',
+      description: 'Share the picture that holds your story.',
+      image: {
+        file: 'process-1-photo.jpg',
+        alt: 'Clear customer photo ready to be turned into thread art',
+        slotLabel: '[PHOTO: sample customer photo]',
+      },
+    },
+    {
+      number: 2,
+      title: 'We confirm the details',
+      description: 'Size and date, agreed with you first.',
+      badges: ['[SIZES]', '[DELIVERY TIME]'],
+      image: {
+        file: 'process-2-confirm.jpg',
+        alt: 'Confirming size and delivery details beside a round white frame',
+        slotLabel: '[PHOTO: confirming order details]',
+      },
+    },
+    {
+      number: 3,
+      title: 'Manoj handcrafts it',
+      description: 'Your memory, recreated thread by thread.',
+      image: {
+        file: 'process-3-making.jpg',
+        alt: 'Manoj handcrafting a circular thread portrait in his workshop',
+        slotLabel: '[PHOTO: Manoj making thread art]',
+      },
+    },
+    {
+      number: 4,
+      title: 'They open it. They feel it.',
+      description: 'Packed with care.',
+      badges: ['[SHIPPING AREAS]'],
+      image: {
+        file: 'process-4-gift.jpg',
+        alt: 'Packed gift box tied with ribbon ready to be opened',
+        slotLabel: '[PHOTO: wrapped gift parcel]',
+      },
+    },
+  ] satisfies ProcessStep[],
+} as const;
+
+export const REAL_THREAD_STRIP = {
+  prefix: "Yes, it's",
+  accent: 'real',
+  suffix: 'thread.',
+  image: {
+    file: 'thread-closeup.jpg',
+    alt: 'Real macro close-up of black threads wound around pins on a white circular frame',
+    slotLabel: '[PHOTO: thread close-up]',
+  } satisfies ImageAsset,
+} as const;
+
+export const REACTIONS = {
+  id: 'reactions',
+  headlineStart: 'The moment they',
+  headlineAccent: 'see',
+  headlineEnd: 'it.',
+  moreLinkLabel: 'See more on Instagram →',
+  reels: [
+    {
+      id: 'crying-woman',
+      label: 'Watch reaction reel: Woman overcome with emotion opening her gift',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/Dg_yOl-stVq/',
+      featured: true,
+      image: {
+        file: 'reel-1-crying-woman.jpg',
+        alt: 'Woman covering her face emotionally after seeing her thread portrait gift',
+        slotLabel: '[PHOTO: crying woman reaction reel]',
+      },
+    },
+    {
+      id: 'friends-park',
+      label: 'Watch reaction reel: Two friends holding a large portrait in a park',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/DVsK6XWEZE9/',
+      image: {
+        file: 'reel-2-friends-park.jpg',
+        alt: 'Two friends holding a large circular black thread portrait in a park',
+        slotLabel: '[PHOTO: two friends in a park]',
+      },
+    },
+    {
+      id: 'couple-parcel',
+      label: 'Watch reaction reel: Couple opening a parcel',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/DgO8WDdMwRN/',
+      image: {
+        file: 'reel-3-couple-parcel.jpg',
+        alt: 'Couple opening a thread portrait parcel',
+        slotLabel: '[PHOTO: couple opening parcel]',
+      },
+    },
+    {
+      id: 'cafe-table',
+      label: 'Watch reaction reel: Portrait on a cafe table',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/DhZt9iBMHy-/',
+      image: {
+        file: 'reel-4-cafe-table.jpg',
+        alt: 'Circular black thread portrait resting on a cafe table',
+        slotLabel: '[PHOTO: portrait on cafe table]',
+      },
+    },
+    {
+      id: 'handle-with-care',
+      label: 'Watch reaction reel: Handle with care box',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/DUcnsy9EQma/',
+      image: {
+        file: 'reel-5-handle-with-care.jpg',
+        alt: 'Cardboard shipping box marked Handle with care',
+        slotLabel: '[PHOTO: handle with care box]',
+      },
+    },
+  ] satisfies ReelItem[],
+} as const;
+
+export const REVIEWS = {
+  id: 'reviews',
+  headlineStart: 'Loved, gifted,',
+  headlineAccent: 'remembered.',
+  items: [
+    {
+      id: 'rev-1',
+      quote: '"[REAL CUSTOMER REVIEW]"',
+      author: '[NAME] · [OCCASION]',
+    },
+    {
+      id: 'rev-2',
+      quote: '"[REAL CUSTOMER REVIEW]"',
+      author: '[NAME] · [OCCASION]',
+    },
+    {
+      id: 'rev-3',
+      quote: '"[REAL CUSTOMER REVIEW]"',
+      author: '[NAME] · [OCCASION]',
+    },
+  ] satisfies ReviewItem[],
+} as const;
+
+export const MEET_MANOJ = {
+  headlineStart: 'Meet',
+  headlineAccent: 'Manoj.',
+  photoLabel: '[REAL PHOTO OF MANOJ]',
+  story: "[MANOJ'S STORY]",
+  signature: 'Manoj',
+  badge: 'Handmade by Manoj',
+  image: {
+    file: 'manoj-photo.jpg',
+    alt: 'Manoj in his studio holding a handmade thread portrait',
+    slotLabel: '[REAL PHOTO OF MANOJ]',
+  } satisfies ImageAsset,
+} as const;
+
+export const SIZES = {
+  id: 'sizes',
+  headlineStart: 'Choose your',
+  headlineAccent: 'size.',
+  note: 'Final price confirmed on WhatsApp before you pay anything.',
+  options: [
+    {
+      id: 'size-1',
+      name: '[SIZE 1]',
+      price: '₹[PRICE]',
+      included: "[WHAT'S INCLUDED]",
+      delivery: '[DELIVERY TIME]',
+    },
+    {
+      id: 'size-2',
+      name: '[SIZE 2]',
+      price: '₹[PRICE]',
+      included: "[WHAT'S INCLUDED]",
+      delivery: '[DELIVERY TIME]',
+      featured: true,
+    },
+    {
+      id: 'custom',
+      name: 'Custom',
+      price: '₹[PRICE]',
+      included: "[WHAT'S INCLUDED]",
+      delivery: '[DELIVERY TIME]',
+    },
+  ] satisfies SizeOption[],
+} as const;
+
+export const ORDER_FORM = {
+  id: 'order',
+  headlineStart: 'Order your',
+  headlineAccent: 'memory.',
+  stageBanner:
+    'Design preview — all 3 steps are shown below for review. Form logic and WhatsApp sending will be added in the next stage.',
+  previewNote: 'Preview only. Your final piece is made by hand.',
+  priceNote: 'Final price confirmed on WhatsApp before you pay anything.',
+  attachPhotoNote: 'Please attach your photo in the chat.',
+  step1: {
+    label: 'Step 1 of 3',
+    caption: 'Your photo',
+    slotLabel: '[PHOTO: uploaded portrait preview]',
+    uploadButton: 'Choose your photo',
+    privacyNote: 'Your photo stays on your device. It is never uploaded to any server.',
+    continueButton: 'Continue',
+  },
+  step2: {
+    label: 'Step 2 of 3',
+    caption: 'Order details',
+    changePhoto: 'Change photo',
+    slotLabel: '[PHOTO: thread preview]',
+    occasionLabel: 'Occasion',
+    occasions: [
+      'For Your Partner',
+      'Anniversary',
+      'Birthday',
+      'Wedding Portrait',
+      'Long-Distance Love',
+      'A Memory to Keep',
+      'Other',
+    ],
+    defaultOccasion: 'For Your Partner',
+    sizeLabel: 'Size',
+    sizes: ['[SIZE 1]', '[SIZE 2]', 'Custom'],
+    defaultSize: '[SIZE 2]',
+    dateLabel: 'Preferred date',
+    messageLabel: 'Gift message',
+    messagePlaceholder: 'Write a note to tuck inside...',
+    giftCardScript: 'For You',
+    backButton: 'Back',
+    continueButton: 'Continue',
+  },
+  step3: {
+    label: 'Step 3 of 3',
+    caption: 'Finish',
+    nameLabel: 'Your name',
+    namePlaceholder: 'Enter your name',
+    cityLabel: 'Your city',
+    cityPlaceholder: 'Enter your city',
+    summaryEyebrow: 'ORDER SUMMARY',
+    summaryTitle: 'For Your Partner · [SIZE 2]',
+    summarySlotLabel: '[PHOTO: preview]',
+    summaryRows: {
+      occasion: { label: 'Occasion', value: 'For Your Partner' },
+      size: { label: 'Size', value: '[SIZE 2]' },
+      date: { label: 'Preferred date', value: '[DATE]' },
+      message: { label: 'Gift message', value: '"[GIFT MESSAGE]"' },
+    },
+    submitButton: 'Send my order on WhatsApp',
+    backButton: 'Back',
+  },
+} as const;
+
+export const FAQ = {
+  id: 'faq',
+  headlineStart: 'Questions,',
+  headlineAccent: 'answered.',
+  items: [
+    {
+      id: 'cost',
+      question: 'How much does it cost?',
+      answer: '[PRICE RANGE]',
+      defaultOpen: true,
+    },
+    {
+      id: 'real-thread',
+      question: 'Real thread or printed?',
+      answer: 'Real thread. Manoj makes every portrait by hand, one thread at a time.',
+    },
+    {
+      id: 'best-photo',
+      question: 'What photo works best?',
+      answer: 'A clear, well-lit photo with the faces visible.',
+    },
+    {
+      id: 'delivery-time',
+      question: 'How long does it take to make and deliver?',
+      answer: '[MAKING AND DELIVERY TIME]',
+    },
+    {
+      id: 'shipping',
+      question: 'Where do you deliver and what does shipping cost?',
+      answer: '[SHIPPING AREAS AND CHARGES]',
+    },
+    {
+      id: 'payment',
+      question: 'How do I pay?',
+      answer: '[PAYMENT METHOD]',
+    },
+    {
+      id: 'gift-message',
+      question: 'Can I add a gift message?',
+      answer: 'Yes. Write it in the order form.',
+    },
+  ] satisfies FaqItem[],
+} as const;
+
+export const FINAL_CLOSE = {
+  headlineStart: 'Some gifts are opened. This one is',
+  headlineAccent: 'felt.',
+  body: 'DM to order your memory.',
+  primaryCta: 'Order on WhatsApp',
+  secondaryCta: 'Follow @thread_arts_manoj',
+} as const;
+
+export const FOOTER = {
+  tagline: 'Every picture holds a story.',
+  links: [
+    { label: 'Instagram', href: SITE.instagramUrl, external: true },
+    { label: 'WhatsApp', href: SITE.whatsappUrl, external: true },
+    { label: 'FAQ', href: '#faq', external: false },
+    { label: 'Order', href: '#order', external: false },
+  ],
+  credit: 'Handmade by Manoj',
+} as const;
+
+export const BOTTOM_BAR = {
+  ariaLabel: 'Quick actions',
+  whatsapp: 'WhatsApp',
+  instagram: 'Instagram',
+  order: 'Order',
+} as const;
