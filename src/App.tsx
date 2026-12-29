@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BeforeAfter } from './components/BeforeAfter';
 import { BottomBar } from './components/BottomBar';
 import { FAQSection } from './components/FAQ';
@@ -8,15 +9,38 @@ import { Marquee } from './components/Marquee';
 import { MeetManoj } from './components/MeetManoj';
 import { Navbar } from './components/Navbar';
 import { Occasions } from './components/Occasions';
-import { OrderForm } from './components/OrderForm';
+import { OrderForm, type OrderStep } from './components/OrderForm';
 import { Process } from './components/Process';
 import { Reactions } from './components/Reactions';
 import { RealThreadStrip } from './components/RealThreadStrip';
 import { Reviews } from './components/Reviews';
 import { Sizes } from './components/Sizes';
 import { MarginThread } from './components/ThreadMotif';
+import { ORDER_FORM } from './content';
+import { INITIAL_ORDER_DATA, type OrderData } from './utils/order';
 
 export function App() {
+  const [orderData, setOrderData] = useState<OrderData>(INITIAL_ORDER_DATA);
+  const [orderStep, setOrderStep] = useState<OrderStep>(1);
+
+  const updateOrderData = (patch: Partial<OrderData>) => {
+    setOrderData((prev) => ({ ...prev, ...patch }));
+  };
+
+  const scrollToOrder = () => {
+    document.getElementById(ORDER_FORM.id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
+
+  const handleSelectOccasion = (occasion: string) => {
+    updateOrderData({ occasion });
+    scrollToOrder();
+  };
+
+  const handleSelectSize = (size: string) => {
+    updateOrderData({ size });
+    scrollToOrder();
+  };
+
   return (
     <div className="min-h-screen bg-ivory text-ink font-body overflow-x-clip">
       {/* Main ivory canvas with subtle paper grain and continuous margin thread */}
@@ -28,14 +52,19 @@ export function App() {
           <Hero />
           <Marquee />
           <BeforeAfter />
-          <Occasions />
+          <Occasions onSelectOccasion={handleSelectOccasion} />
           <Process />
           <RealThreadStrip />
           <Reactions />
           <Reviews />
           <MeetManoj />
-          <Sizes />
-          <OrderForm />
+          <Sizes selectedSize={orderData.size} onSelectSize={handleSelectSize} />
+          <OrderForm
+            data={orderData}
+            step={orderStep}
+            onStepChange={setOrderStep}
+            onUpdateData={updateOrderData}
+          />
           <FAQSection />
         </main>
       </div>
