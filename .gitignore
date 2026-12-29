@@ -13,6 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Environment variables / secrets
+.env*
+
 # Editor / OS
 .DS_Store
 Thumbs.db
