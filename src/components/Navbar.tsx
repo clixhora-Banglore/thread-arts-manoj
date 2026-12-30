@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { NAV, SITE } from '../content';
+import { NAV, SECTIONS, SITE } from '../content';
 import { PrimaryLinkButton } from './Buttons';
 import { CloseIcon, MenuIcon } from './Icons';
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const visibleLinks = NAV.links.filter((link) => {
+    if (link.href === '#reviews' && !SECTIONS.showReviews) return false;
+    return true;
+  });
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -35,7 +39,7 @@ export function Navbar() {
 
         {/* Desktop navigation */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 lg:gap-8">
-          {NAV.links.map((link) => (
+          {visibleLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -93,7 +97,7 @@ export function Navbar() {
           </div>
 
           <nav aria-label="Mobile menu links" className="flex-1 flex flex-col justify-center gap-2 py-gutter-lg">
-            {NAV.links.map((link) => (
+            {visibleLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}

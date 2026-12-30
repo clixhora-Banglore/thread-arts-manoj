@@ -16,7 +16,7 @@
   "thread-closeup": { "width": 900, "height": 600, "position": "centre", "quality": 82 },
   "reel-1-crying-woman": { "width": 960, "height": 1200, "position": "attention", "quality": 80 },
   "reel-2-friends-park": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
-  "reel-3-couple-parcel": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "reel-3-couple-parcel": { "width": 800, "height": 1000, "position": "centre", "quality": 80 },
   "reel-4-cafe-table": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
   "reel-5-handle-with-care": { "width": 800, "height": 1000, "position": "centre", "quality": 80 },
   "manoj-photo": { "width": 1200, "height": 900, "position": "attention", "quality": 82 }

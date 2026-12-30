@@ -18,7 +18,7 @@ import { RealThreadStrip } from './components/RealThreadStrip';
 import { Reviews } from './components/Reviews';
 import { Sizes } from './components/Sizes';
 import { MarginThread } from './components/ThreadMotif';
-import { ORDER_FORM } from './content';
+import { ORDER_FORM, SECTIONS } from './content';
 import { isDesktopPointer, prefersReducedMotion, runWhenIdle } from './utils/motion';
 import { INITIAL_ORDER_DATA, type OrderData } from './utils/order';
 
@@ -134,12 +134,12 @@ export function App() {
         >
           <Hero />
           <Marquee />
-          <BeforeAfter />
+          {SECTIONS.showBeforeAfter && <BeforeAfter />}
           <Occasions onSelectOccasion={handleSelectOccasion} />
           <Process />
           <RealThreadStrip />
           <Reactions />
-          <Reviews />
+          {SECTIONS.showReviews && <Reviews />}
           <MeetManoj />
           <Sizes selectedSize={orderData.size} onSelectSize={handleSelectSize} />
           <OrderForm

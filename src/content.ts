@@ -68,6 +68,13 @@ export const SITE = {
   instagramUrl: 'https://www.instagram.com/thread_arts_manoj/',
 } as const;
 
+export const SECTIONS = {
+  // Turn on each section once Manoj sends the real matching content/photos
+  showBeforeAfter: false,
+  showReviews: false,
+  showManojPhoto: false,
+} as const;
+
 export const NAV = {
   links: [
     { label: 'Reactions', href: '#reactions' },
@@ -93,7 +100,7 @@ export const HERO = {
   sizesHref: '#sizes',
   image: {
     file: 'hero-portrait.jpg',
-    alt: 'Large circular black thread portrait on pure white inside a wide white round frame with a red ribbon bow',
+    alt: 'Finished circular black thread portrait resting outdoors on green grass in a white round frame',
     slotLabel: '[PHOTO: circular thread portrait]',
   } satisfies ImageAsset,
 } as const;
@@ -136,7 +143,7 @@ export const OCCASIONS = {
       chipLabel: 'For Your Partner',
       image: {
         file: 'occasion-partner.jpg',
-        alt: 'Partner gift thread portrait or couple photo',
+        alt: 'Joyful couple hugging warmly after receiving a thread portrait gift',
         slotLabel: '[PHOTO: for your partner]',
       },
     },
@@ -146,7 +153,7 @@ export const OCCASIONS = {
       chipLabel: 'Anniversary',
       image: {
         file: 'occasion-anniversary.jpg',
-        alt: 'Anniversary couple gift photo',
+        alt: 'Flat round red wrapped gift parcel beside brass taper candles and red roses on a wooden dinner table',
         slotLabel: '[PHOTO: anniversary couple]',
       },
     },
@@ -156,7 +163,7 @@ export const OCCASIONS = {
       chipLabel: 'Birthday',
       image: {
         file: 'occasion-birthday.jpg',
-        alt: 'Birthday portrait gift moment',
+        alt: 'Frosted cream birthday cake with two lit candles beside a flat round red wrapped gift parcel',
         slotLabel: '[PHOTO: birthday gift]',
       },
     },
@@ -176,7 +183,7 @@ export const OCCASIONS = {
       chipLabel: 'Long-Distance Love',
       image: {
         file: 'occasion-long-distance.jpg',
-        alt: 'Portrait for a long-distance love gift',
+        alt: 'Flat round red wrapped gift parcel beside a blank wax-sealed cream envelope on a wooden windowsill at dusk',
         slotLabel: '[PHOTO: long-distance love]',
       },
     },
@@ -186,7 +193,7 @@ export const OCCASIONS = {
       chipLabel: 'A Memory to Keep',
       image: {
         file: 'occasion-memory.jpg',
-        alt: 'Cherished memory photo to keep as thread art',
+        alt: 'Woman smiling warmly while hugging her finished circular thread portrait',
         slotLabel: '[PHOTO: memory to keep]',
       },
     },
@@ -225,7 +232,7 @@ export const PROCESS = {
       description: 'Your memory, recreated thread by thread.',
       image: {
         file: 'process-3-making.jpg',
-        alt: 'Manoj handcrafting a circular thread portrait in his workshop',
+        alt: 'Close-up of fine black thread woven between rim pins forming a portrait face',
         slotLabel: '[PHOTO: Manoj making thread art]',
       },
     },
@@ -249,7 +256,7 @@ export const REAL_THREAD_STRIP = {
   suffix: 'thread.',
   image: {
     file: 'thread-closeup.jpg',
-    alt: 'Real macro close-up of black threads wound around pins on a white circular frame',
+    alt: 'Real macro close-up of crossed black threads wound around steel pins with the thread_arts_manoj rim label',
     slotLabel: '[PHOTO: thread close-up]',
   } satisfies ImageAsset,
 } as const;
@@ -268,7 +275,7 @@ export const REACTIONS = {
       featured: true,
       image: {
         file: 'reel-1-crying-woman.jpg',
-        alt: 'Woman covering her face emotionally after seeing her thread portrait gift',
+        alt: 'Woman covering her mouth and nose emotionally in daylight after seeing her thread portrait gift',
         slotLabel: '[PHOTO: crying woman reaction reel]',
       },
     },
@@ -278,18 +285,20 @@ export const REACTIONS = {
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DVsK6XWEZE9/',
       image: {
         file: 'reel-2-friends-park.jpg',
-        alt: 'Two friends holding a large circular black thread portrait in a park',
+        alt: 'Two friends smiling and holding a large circular black thread portrait outdoors in a park',
         slotLabel: '[PHOTO: two friends in a park]',
       },
     },
     {
       id: 'couple-parcel',
-      label: 'Watch reaction reel: Couple opening a parcel',
-      url: 'https://www.instagram.com/thread_arts_manoj/reel/DgO8WDdMwRN/',
+      // Temporary replacement from snapgram.io_u7i39paa3qws.mp4 (reel Dhe05xXMkOw).
+      // Original couple parcel frame (DgO8WDdMwRN) is saved in photo-review/candidates/reel-3-couple-parcel_A.jpg awaiting permission.
+      label: 'Watch reaction reel: Woman unwrapping a red gift parcel outdoors',
+      url: 'https://www.instagram.com/thread_arts_manoj/reel/Dhe05xXMkOw/',
       image: {
         file: 'reel-3-couple-parcel.jpg',
-        alt: 'Couple opening a thread portrait parcel',
-        slotLabel: '[PHOTO: couple opening parcel]',
+        alt: 'Smiling woman peeling glossy red wrap off a flat thread portrait parcel outdoors',
+        slotLabel: '[PHOTO: woman opening red parcel]',
       },
     },
     {
@@ -298,7 +307,7 @@ export const REACTIONS = {
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DhZt9iBMHy-/',
       image: {
         file: 'reel-4-cafe-table.jpg',
-        alt: 'Circular black thread portrait resting on a cafe table',
+        alt: 'Finished circular black thread portrait standing upright on a cafe table in the evening',
         slotLabel: '[PHOTO: portrait on cafe table]',
       },
     },
@@ -308,7 +317,7 @@ export const REACTIONS = {
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DUcnsy9EQma/',
       image: {
         file: 'reel-5-handle-with-care.jpg',
-        alt: 'Cardboard shipping box marked Handle with care',
+        alt: 'Smiling man holding a cardboard shipping box handwritten Handle with care',
         slotLabel: '[PHOTO: handle with care box]',
       },
     },

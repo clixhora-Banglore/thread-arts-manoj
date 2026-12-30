@@ -3,7 +3,8 @@
  *   npm run check:launch
  *
  * Lists every [BRACKET] placeholder, missing photo, and unconfirmed setting
- * with exact file paths and line numbers. Exits with code 1 if anything is
+ * with exact file paths and line numbers. Hidden sections are listed as
+ * "waiting" rather than errors. Exits with code 1 if anything required is
  * still missing.
  */
 import fs from 'node:fs';
@@ -16,11 +17,54 @@ const SRC_DIR = path.join(ROOT, 'src');
 const IMAGES_DIR = path.join(ROOT, 'public', 'images');
 const CONFIG_PATH = path.join(ROOT, 'photos.config.json');
 
+const contentPath = path.join(SRC_DIR, 'content.ts');
+const contentSource = fs.readFileSync(contentPath, 'utf8');
+const contentLines = contentSource.split(/\r?\n/);
+
+// Read section visibility toggles from src/content.ts
+const showBeforeAfter = /\bshowBeforeAfter\s*:\s*true\b/.test(contentSource);
+const showReviews = /\bshowReviews\s*:\s*true\b/.test(contentSource);
+const showManojPhoto = /\bshowManojPhoto\s*:\s*true\b/.test(contentSource);
+
 const issues = {
   placeholders: [],
   missingPhotos: [],
   unconfirmed: [],
 };
+
+const waiting = [];
+const hiddenSlots = new Set();
+
+if (!showBeforeAfter) {
+  waiting.push('Before/After section is hidden (SECTIONS.showBeforeAfter = false) — waiting for matching before-photo + after-thread');
+  hiddenSlots.add('before-photo');
+  hiddenSlots.add('after-thread');
+}
+if (!showReviews) {
+  waiting.push('Reviews section is hidden (SECTIONS.showReviews = false) — waiting for real customer reviews');
+}
+if (!showManojPhoto) {
+  waiting.push("Manoj's photo is hidden (SECTIONS.showManojPhoto = false) — waiting for real photo of Manoj");
+  hiddenSlots.add('manoj-photo');
+}
+
+// Find line ranges of REVIEWS block when hidden so its placeholder text is "waiting", not an error
+const reviewsStart = contentLines.findIndex((l) => l.startsWith('export const REVIEWS ='));
+const reviewsEnd = reviewsStart >= 0
+  ? contentLines.findIndex((l, i) => i > reviewsStart && l.startsWith('export const '))
+  : -1;
+
+function isHiddenContentLine(rel, lineNum) {
+  if (rel !== 'src/content.ts') return false;
+  if (!showReviews && reviewsStart >= 0) {
+    const end = reviewsEnd >= 0 ? reviewsEnd : contentLines.length;
+    if (lineNum >= reviewsStart + 1 && lineNum <= end) return true;
+  }
+  if (!showManojPhoto && contentLines[lineNum - 1]?.includes('[REAL PHOTO OF MANOJ]')) {
+    return true;
+  }
+  return false;
+}
 
 // 1. Scan src/ and index.html for [BRACKET] placeholders (ignore Tailwind arbitrary classes like [44px], [4/5], etc.)
 function scanFileForPlaceholders(filePath) {
@@ -31,6 +75,7 @@ function scanFileForPlaceholders(filePath) {
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
     if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+    if (isHiddenContentLine(rel, idx + 1)) return;
     let match;
     while ((match = bracketRe.exec(line)) !== null) {
       const token = match[0];
@@ -67,6 +112,10 @@ for (const slot of Object.keys(photoConfig)) {
     existingImages.has(`${slot}.png`) ||
     existingImages.has(`${slot}.webp`);
   if (!hasMatch) {
+    if (hiddenSlots.has(slot)) {
+      // Already listed cleanly under Waiting
+      continue;
+    }
     issues.missingPhotos.push(`public/images/${slot}.jpg (see IMAGES.md)`);
   }
 }
@@ -77,7 +126,6 @@ if (!fs.existsSync(path.join(ROOT, 'public', 'og-image.png'))) {
 }
 
 // 3. Check unconfirmed settings in src/content.ts
-const contentLines = fs.readFileSync(path.join(SRC_DIR, 'content.ts'), 'utf8').split(/\r?\n/);
 contentLines.forEach((line, idx) => {
   const ln = idx + 1;
   if (/\bisLive\s*:\s*false\b/.test(line)) {
@@ -97,6 +145,9 @@ contentLines.forEach((line, idx) => {
   }
 });
 
+// Always require explicit sign-off on photo permissions
+issues.unconfirmed.push('Permission from people in photos (confirm written/DM permission for every person shown before launch)');
+
 const totalIssues =
   issues.placeholders.length +
   issues.missingPhotos.length +
@@ -109,16 +160,20 @@ if (issues.placeholders.length === 0) console.log('  ✓ None');
 else issues.placeholders.forEach((p) => console.log(`  - ${p}`));
 
 console.log(`\nMissing photos (${issues.missingPhotos.length}):`);
-if (issues.missingPhotos.length === 0) console.log('  ✓ All photos present');
+if (issues.missingPhotos.length === 0) console.log('  ✓ All active photos present');
 else issues.missingPhotos.forEach((p) => console.log(`  - ${p}`));
 
 console.log(`\nUnconfirmed details (${issues.unconfirmed.length}):`);
 if (issues.unconfirmed.length === 0) console.log('  ✓ None');
 else issues.unconfirmed.forEach((p) => console.log(`  - ${p}`));
 
-console.log(`\nTotal items remaining: ${totalIssues}`);
+console.log(`\nWaiting (hidden sections — not errors) (${waiting.length}):`);
+if (waiting.length === 0) console.log('  ✓ None');
+else waiting.forEach((w) => console.log(`  ⏳ ${w}`));
+
+console.log(`\nTotal blocking items remaining: ${totalIssues}`);
 if (totalIssues > 0) {
-  console.error('Launch check FAILED — fix the items above before going live.');
+  console.error('Launch check FAILED — fix the blocking items above before going live.');
   process.exit(1);
 }
 console.log('Launch check PASSED — ready to go live!');

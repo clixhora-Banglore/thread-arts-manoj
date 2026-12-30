@@ -1,5 +1,7 @@
-# Original customer photos (never commit)
+# Original videos, photos, and review workspace (never commit)
+raw-videos/
 raw-photos/
+photo-review/
 
 # Dependencies
 node_modules

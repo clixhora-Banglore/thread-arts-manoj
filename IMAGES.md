@@ -1,34 +1,39 @@
 # Image Slots — Thread Arts by Manoj
 
-Every photo on the site loads from `public/images/`. Dropping a file with the exact filename below into `public/images/` displays it automatically with no code change (restart or rebuild Vite after adding new files).
+Every photo on the site loads from `public/images/`. Dropping a file with the exact filename below into `public/images/` displays it automatically with no code change (rebuild Vite after adding new files).
 
-Until a real photo is supplied, the site displays a labelled placeholder box with the matching fixed aspect ratio. Do not use AI-generated people or misleading AI close-ups. Confirm permission from every person shown before launch.
+Do not use AI-generated people or misleading AI close-ups. Confirm permission from every person shown before launch.
 
-| # | File name (`public/images/...`) | Section | Aspect / Shape | Recommended size | What photo is needed |
-| :- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `hero-portrait.jpg` | Hero | `1:1` circle | `1200 × 1200 px` | Finished circular black-thread portrait on pure white inside a wide white round frame (red ribbon bow optional, matching hero mood). |
-| 2 | `before-photo.jpg` | From photo to feeling (left half) | `1:1` circle | `1000 × 1000 px` | Original colour photo of a couple/person. **Must match the exact same photo and crop** as `after-thread.jpg`. |
-| 3 | `after-thread.jpg` | From photo to feeling (right half) | `1:1` circle | `1000 × 1000 px` | Finished black-thread portrait made from `before-photo.jpg`. **Same framing/crop** so the 50/50 split aligns cleanly. |
-| 4 | `occasion-partner.jpg` | Who is it for? (Card 1) | `4:5` rounded portrait | `800 × 1000 px` | Warm real photo of a couple or partner gift portrait. |
-| 5 | `occasion-anniversary.jpg` | Who is it for? (Card 2) | `4:5` rounded portrait | `800 × 1000 px` | Real anniversary couple photo or finished anniversary thread portrait. |
-| 6 | `occasion-birthday.jpg` | Who is it for? (Card 3) | `4:5` rounded portrait | `800 × 1000 px` | Real birthday gift moment or solo portrait thread art. |
-| 7 | `occasion-wedding.jpg` | Who is it for? (Card 4) | `4:5` rounded portrait | `800 × 1000 px` | Real bride-and-groom photo or wedding thread portrait. |
-| 8 | `occasion-long-distance.jpg` | Who is it for? (Card 5) | `4:5` rounded portrait | `800 × 1000 px` | Real portrait suitable for a long-distance gift. |
-| 9 | `occasion-memory.jpg` | Who is it for? (Card 6) | `4:5` rounded portrait | `800 × 1000 px` | Real cherished family, friendship, or keepsake photo/portrait. |
-| 10 | `process-1-photo.jpg` | How it works (Step 1) | `16:9` rounded landscape | `960 × 540 px` | Real example of a clear customer photo before turning it into thread art. |
-| 11 | `process-2-confirm.jpg` | How it works (Step 2) | `16:9` rounded landscape | `960 × 540 px` | Flat-lay or phone/chat beside a round white frame showing confirmation details. |
-| 12 | `process-3-making.jpg` | How it works (Step 3) | `16:9` rounded landscape | `960 × 540 px` | Real photo of Manoj winding black thread onto a circular portrait frame. |
-| 13 | `process-4-gift.jpg` | How it works (Step 4) | `16:9` rounded landscape | `960 × 540 px` | Real packed gift box with ribbon ready to open. |
-| 14 | `thread-closeup.jpg` | Yes, it's real thread (strip) | `3:2` rounded landscape | `900 × 600 px` | Real macro close-up showing black threads wound around pins along the white frame edge. |
-| 15 | `reel-1-crying-woman.jpg` | Reactions (Reel 1, full-width) | `4:5` rounded portrait | `960 × 1200 px` | Real cover frame from reel `Dg_yOl-stVq` (woman reacting emotionally to the gift). |
-| 16 | `reel-2-friends-park.jpg` | Reactions (Reel 2) | `4:5` rounded portrait | `800 × 1000 px` | Real cover frame from reel `DVsK6XWEZE9` (two friends holding portrait in a park). |
-| 17 | `reel-3-couple-parcel.jpg` | Reactions (Reel 3) | `4:5` rounded portrait | `800 × 1000 px` | Real cover frame from reel `DgO8WDdMwRN` (couple opening the parcel). |
-| 18 | `reel-4-cafe-table.jpg` | Reactions (Reel 4) | `4:5` rounded portrait | `800 × 1000 px` | Real cover frame from reel `DhZt9iBMHy-` (portrait resting on a cafe table). |
-| 19 | `reel-5-handle-with-care.jpg` | Reactions (Reel 5) | `4:5` rounded portrait | `800 × 1000 px` | Real cover frame from reel `DUcnsy9EQma` ("Handle with care" shipping box). |
-| 20 | `manoj-photo.jpg` | Meet Manoj | `4:3` rounded landscape | `1200 × 900 px` | Real candid portrait of Manoj with his thread art or in his workspace. |
+| # | File name (`public/images/...`) | Status | Source | Aspect / Shape | Recommended size | Notes |
+| :- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `hero-portrait.jpg` | **REAL** | `snapgram.io_u7i39paa3qws.mp4` @ `00:30.75` (choice A) | `1:1` circle | `1200 × 1200 px` | Whole circular portrait outdoors on grass; no hands/text. Source frame `720×720px`. |
+| 2 | `before-photo.jpg` | **EMPTY** | Waiting on Manoj (`showBeforeAfter: false`) | `1:1` circle | `1000 × 1000 px` | Original colour customer photo matching `after-thread.jpg`. Section hidden until ready. |
+| 3 | `after-thread.jpg` | **EMPTY** | Waiting on Manoj (`showBeforeAfter: false`) | `1:1` circle | `1000 × 1000 px` | Finished thread portrait made from `before-photo.jpg`. Section hidden until ready. |
+| 4 | `occasion-partner.jpg` | **REAL** | `Video-50482.mp4` @ `00:22.40` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Joyful couple hug; promo text cropped out. Source frame `720×900px`. |
+| 5 | `occasion-anniversary.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Brass taper candles, red roses, flat round red parcel. No people/text. |
+| 6 | `occasion-birthday.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Frosted cream birthday cake with two lit candles beside red round parcel. No people/text. |
+| 7 | `occasion-wedding.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `4:5` rounded portrait | `800 × 1000 px` | Generate in Gemini or replace with real wedding portrait/gift photo. |
+| 8 | `occasion-long-distance.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Dusk windowsill with red round parcel and blank wax-sealed cream envelope. No people/text. |
+| 9 | `occasion-memory.jpg` | **REAL** | `snapgram.io_c1ymoplz2bhd.mp4` @ `00:41.20` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Smiling woman hugging her portrait; zero banner. Source frame `720×900px`. |
+| 10 | `process-1-photo.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply real photo of prints/phone on table. |
+| 11 | `process-2-confirm.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply flat-lay with measuring tape/notebook. |
+| 12 | `process-3-making.jpg` | **REAL** | `snapgram.io_7i68eq881yqy.mp4` @ `00:09.00` (`thread-closeup` choice C) | `16:9` rounded landscape | `960 × 540 px` | Temporary real close-up of woven portrait threads & top rim pins. Replace with making photo when Manoj sends one. |
+| 13 | `process-4-gift.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply wrapped parcel photo. |
+| 14 | `thread-closeup.jpg` | **REAL** | `snapgram.io_u7i39paa3qws.mp4` @ `00:11.20` (choice A) | `3:2` rounded landscape | `900 × 600 px` | Real macro of steel pins, crossed black threads, and `@thread_arts_manoj` rim label. Source `720×480px`. |
+| 15 | `reel-1-crying-woman.jpg` | **REAL** | `snapgram.io_7i68eq881yqy.mp4` @ `00:09.40` (choice A) | `4:5` rounded portrait | `960 × 1200 px` | Woman covering face emotionally in daylight; promo text cropped out. Reel `Dg_yOl-stVq`. |
+| 16 | `reel-2-friends-park.jpg` | **REAL** | `Video-78378.mp4` @ `00:25.40` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Both friends holding full round portrait in park (minor glare streak on cover). Reel `DVsK6XWEZE9`. |
+| 17 | `reel-3-couple-parcel.jpg` | **REAL** | `snapgram.io_u7i39paa3qws.mp4` @ `00:01.00` (temporary replacement) | `4:5` rounded portrait | `800 × 1000 px` | Smiling woman peeling glossy red wrap off her parcel. Reel `Dhe05xXMkOw`. Original couple parcel choice A (`DgO8WDdMwRN`) saved in `photo-review/candidates/reel-3-couple-parcel_A.jpg` awaiting permission. |
+| 18 | `reel-4-cafe-table.jpg` | **REAL** | `snapgram.io_ni6md6u5nrl0.mp4` @ `00:04.40` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Portrait standing upright on cafe table; bottom text cropped out (blurred `BAR` venue neon behind). Reel `DhZt9iBMHy-`. |
+| 19 | `reel-5-handle-with-care.jpg` | **REAL** | `snapgram.io_knnc9z742aig.mp4` @ `00:05.20` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Smiling man holding `"Handle with care"` shipping box; bottom `Mob: 8746049428` watermark cropped out. Reel `DUcnsy9EQma`. |
+| 20 | `manoj-photo.jpg` | **EMPTY** | Waiting on Manoj (`showManojPhoto: false`) | `4:3` rounded landscape | `1200 × 900 px` | Real candid portrait of Manoj with his thread art or in his workshop. Photo hidden until ready. |
+
+## Summary
+- **REAL:** 10 slots (`hero-portrait`, `occasion-partner`, `occasion-memory`, `process-3-making`, `thread-closeup`, `reel-1` through `reel-5`)
+- **AI:** 3 slots (`occasion-anniversary`, `occasion-birthday`, `occasion-long-distance` — zero people/text/artifacts)
+- **EMPTY:** 7 slots (`before-photo`, `after-thread`, `manoj-photo` waiting on Manoj; `occasion-wedding`, `process-1-photo`, `process-2-confirm`, `process-4-gift` pending Gemini due to HTTP 503)
 
 ## Notes
-- **Order Form preview circles (Steps 1, 2, 3):** These intentionally show a labelled upload/preview slot in this stage. When form logic is built, the user's chosen photo will preview locally in the browser and never leave their device.
-- **File formats:** `.jpg`, `.jpeg`, `.png`, or `.webp` are all supported as long as the filename matches the table above (keep `.jpg` recommended for fast loading on mobile).
-- **Performance:** Keep images compressed (ideally under ~200 KB for cards and ~350 KB for the hero portrait) for Instagram's in-app Android browser.
+- **Privacy:** Confirm permission from every person shown in REAL photos before launch.
 - **Loading strategy:** Only `hero-portrait.jpg` loads eagerly; every image below the hero uses `loading="lazy"`.
+- **Source size warnings:** Video frames come from `720×1280` reels, so `npm run photos` scales gently from 720px width to the target widths in `photos.config.json`.
+- **Order Form preview circles:** Remain client-only upload/preview slots; customer photos never leave the device.

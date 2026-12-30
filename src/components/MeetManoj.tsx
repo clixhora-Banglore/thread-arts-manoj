@@ -1,9 +1,11 @@
-import { MEET_MANOJ } from '../content';
+import { MEET_MANOJ, SECTIONS } from '../content';
 import { VerifiedIcon } from './Icons';
 import { ImageSlot } from './ImageSlot';
 import { ThreadUnderline } from './ThreadMotif';
 
 export function MeetManoj() {
+  const showPhoto = SECTIONS.showManojPhoto;
+
   return (
     <section className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-md md:gap-gutter-lg">
       <h2
@@ -19,18 +21,24 @@ export function MeetManoj() {
 
       <article
         data-reveal
-        className="card-lift bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-md md:p-gutter-lg shadow-card grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center"
+        className={`card-lift bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-md md:p-gutter-lg shadow-card ${
+          showPhoto
+            ? 'grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center'
+            : 'flex flex-col gap-gutter-md'
+        }`}
       >
-        <div className="lg:col-span-5 w-full aspect-[4/3] rounded-md overflow-hidden bg-surface-warm">
-          <ImageSlot
-            file={MEET_MANOJ.image.file}
-            alt={MEET_MANOJ.image.alt}
-            slotLabel={MEET_MANOJ.image.slotLabel}
-            className="w-full h-full rounded-md"
-          />
-        </div>
+        {showPhoto && (
+          <div className="lg:col-span-5 w-full aspect-[4/3] rounded-md overflow-hidden bg-surface-warm">
+            <ImageSlot
+              file={MEET_MANOJ.image.file}
+              alt={MEET_MANOJ.image.alt}
+              slotLabel={MEET_MANOJ.image.slotLabel}
+              className="w-full h-full rounded-md"
+            />
+          </div>
+        )}
 
-        <div className="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div className={`${showPhoto ? 'lg:col-span-7 ' : ''}flex flex-col gap-gutter-md`}>
           <p className="font-body text-body-md md:text-body-lg text-ink-muted text-pretty">
             {MEET_MANOJ.story}
           </p>
