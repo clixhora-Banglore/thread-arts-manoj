@@ -1,0 +1,23 @@
+{
+  "_help": "Set 'position' per photo so faces are never cut off. Options: 'centre', 'center', 'top', 'north', 'bottom', 'south', 'left', 'west', 'right', 'east', 'attention' (smart focus), 'entropy'.",
+  "hero-portrait": { "width": 1200, "height": 1200, "position": "attention", "quality": 84 },
+  "before-photo": { "width": 1000, "height": 1000, "position": "attention", "quality": 82 },
+  "after-thread": { "width": 1000, "height": 1000, "position": "attention", "quality": 82 },
+  "occasion-partner": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "occasion-anniversary": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "occasion-birthday": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "occasion-wedding": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "occasion-long-distance": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "occasion-memory": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "process-1-photo": { "width": 960, "height": 540, "position": "attention", "quality": 80 },
+  "process-2-confirm": { "width": 960, "height": 540, "position": "centre", "quality": 80 },
+  "process-3-making": { "width": 960, "height": 540, "position": "attention", "quality": 80 },
+  "process-4-gift": { "width": 960, "height": 540, "position": "centre", "quality": 80 },
+  "thread-closeup": { "width": 900, "height": 600, "position": "centre", "quality": 82 },
+  "reel-1-crying-woman": { "width": 960, "height": 1200, "position": "attention", "quality": 80 },
+  "reel-2-friends-park": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "reel-3-couple-parcel": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "reel-4-cafe-table": { "width": 800, "height": 1000, "position": "attention", "quality": 80 },
+  "reel-5-handle-with-care": { "width": 800, "height": 1000, "position": "centre", "quality": 80 },
+  "manoj-photo": { "width": 1200, "height": 900, "position": "attention", "quality": 82 }
+}

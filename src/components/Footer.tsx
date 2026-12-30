@@ -9,7 +9,6 @@ export function Footer() {
         <a
           href="#top"
           className="flex flex-col items-center leading-none"
-          aria-label={`${SITE.brandScript} by ${SITE.brandSub}`}
         >
           <span className="font-script text-script-logo text-ink">{SITE.brandScript}</span>
           <span className="font-label text-label-eyebrow uppercase text-ink-muted mt-0.5">

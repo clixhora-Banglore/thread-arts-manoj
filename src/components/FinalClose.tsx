@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FINAL_CLOSE, SITE } from '../content';
-import { prefersReducedMotion } from '../utils/motion';
+import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
 import { PrimaryLinkButton } from './Buttons';
 import { ThreadUnderline } from './ThreadMotif';
 
@@ -21,42 +21,42 @@ export function FinalClose() {
     const bowSvg = bowGroupRef.current;
     if (!section || !circle || !heart || !bowSvg || prefersReducedMotion()) return;
 
-    const heartLen = heart.getTotalLength();
-    const bowPaths = Array.from(bowSvg.querySelectorAll('path'));
-    const bowKnot = bowSvg.querySelector('circle');
+    let tl: gsap.core.Timeline | null = null;
+    const cancel = runWhenIdle(() => {
+      const bowPaths = Array.from(bowSvg.querySelectorAll('path'));
+      const bowKnot = bowSvg.querySelector('circle');
 
-    gsap.set(circle, { opacity: 0, scale: 0.94, transformOrigin: '50% 50%' });
-    gsap.set(heart, { strokeDasharray: heartLen, strokeDashoffset: heartLen });
-    bowPaths.forEach((p) => {
-      const len = p.getTotalLength();
-      gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-    });
-    if (bowKnot) {
-      gsap.set(bowKnot, { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
-    }
+      gsap.set(circle, { opacity: 0, scale: 0.94, transformOrigin: '50% 50%' });
+      gsap.set(heart, { strokeDasharray: 1, strokeDashoffset: 1 });
+      gsap.set(bowPaths, { strokeDasharray: 1, strokeDashoffset: 1 });
+      if (bowKnot) {
+        gsap.set(bowKnot, { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
+      }
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: 'top 78%',
-        once: true,
-      },
-    });
+      tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 78%',
+          once: true,
+        },
+      });
 
-    tl.to(circle, { opacity: 0.85, scale: 1, duration: 0.5, ease: 'power2.out' })
-      .to(heart, { strokeDashoffset: 0, duration: 1.05, ease: 'power2.inOut' }, '-=0.25')
-      .to(
-        bowPaths,
-        { strokeDashoffset: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out' },
-        '-=0.15',
-      );
-    if (bowKnot) {
-      tl.to(bowKnot, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(1.8)' }, '-=0.15');
-    }
+      tl.to(circle, { opacity: 0.85, scale: 1, duration: 0.5, ease: 'power2.out' })
+        .to(heart, { strokeDashoffset: 0, duration: 1.05, ease: 'power2.inOut' }, '-=0.25')
+        .to(
+          bowPaths,
+          { strokeDashoffset: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out' },
+          '-=0.15',
+        );
+      if (bowKnot) {
+        tl.to(bowKnot, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(1.8)' }, '-=0.15');
+      }
+    }, 150);
 
     return () => {
-      tl.scrollTrigger?.kill();
-      tl.kill();
+      cancel();
+      tl?.scrollTrigger?.kill();
+      tl?.kill();
     };
   }, []);
 
@@ -86,6 +86,7 @@ export function FinalClose() {
             />
             <path
               ref={heartRef}
+              pathLength={1}
               d="M60 87 C 56 83, 30 66, 30 47 C 30 36, 39 29, 48 29 C 54 29, 58 33, 60 37 C 62 33, 66 29, 72 29 C 81 29, 90 36, 90 47 C 90 66, 64 83, 60 87 Z"
               stroke="url(#heart-thread-grad-close)"
               strokeWidth="2.4"
@@ -119,6 +120,7 @@ export function FinalClose() {
             className="-mt-3"
           >
             <path
+              pathLength={1}
               d="M28 14 C 19 2, 4 3, 7 15 C 9 23, 21 19, 28 14 Z"
               stroke="#8B2FC9"
               strokeWidth="2"
@@ -126,14 +128,15 @@ export function FinalClose() {
               strokeLinejoin="round"
             />
             <path
+              pathLength={1}
               d="M28 14 C 37 2, 52 3, 49 15 C 47 23, 35 19, 28 14 Z"
               stroke="#D63384"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <path d="M26 16 L18 29" stroke="#8B2FC9" strokeWidth="1.8" strokeLinecap="round" />
-            <path d="M30 16 L38 29" stroke="#D63384" strokeWidth="1.8" strokeLinecap="round" />
+            <path pathLength={1} d="M26 16 L18 29" stroke="#8B2FC9" strokeWidth="1.8" strokeLinecap="round" />
+            <path pathLength={1} d="M30 16 L38 29" stroke="#D63384" strokeWidth="1.8" strokeLinecap="round" />
             <circle cx="28" cy="14" r="3" fill="#8B2FC9" stroke="#FAF6F0" strokeWidth="1" />
           </svg>
         </div>

@@ -57,6 +57,8 @@ export interface FaqItem {
 export const SITE = {
   // Set to true only for public launch (removes noindex tag and hides "Test version" label)
   isLive: false,
+  // Replace with final live domain before public launch (used for Open Graph share tags)
+  siteUrl: 'https://[YOUR-WEBSITE-URL]',
   brandScript: 'Thread Arts',
   brandSub: 'MANOJ',
   handle: '@thread_arts_manoj',

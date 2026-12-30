@@ -309,6 +309,8 @@ export function OrderForm({ data, step, onStepChange, onUpdateData }: OrderFormP
             id="order-photo-input"
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
+            aria-label={step1.uploadButton}
+            tabIndex={-1}
             onChange={handleFileChange}
             className="sr-only"
           />

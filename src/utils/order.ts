@@ -81,14 +81,23 @@ const intlWithSegmenter = Intl as typeof Intl & {
   Segmenter?: new (locales?: string | string[], options?: { granularity: 'grapheme' }) => GraphemeSegmenter;
 };
 
-const graphemeSegmenter: GraphemeSegmenter | null =
-  typeof Intl !== 'undefined' && intlWithSegmenter.Segmenter
-    ? new intlWithSegmenter.Segmenter(undefined, { granularity: 'grapheme' })
-    : null;
+let cachedSegmenter: GraphemeSegmenter | null | undefined;
+
+function getSegmenter(): GraphemeSegmenter | null {
+  if (cachedSegmenter !== undefined) return cachedSegmenter;
+  if (typeof Intl !== 'undefined' && intlWithSegmenter.Segmenter) {
+    cachedSegmenter = new intlWithSegmenter.Segmenter(undefined, { granularity: 'grapheme' });
+  } else {
+    cachedSegmenter = null;
+  }
+  return cachedSegmenter;
+}
 
 function splitGraphemes(text: string): string[] {
-  if (graphemeSegmenter) {
-    return Array.from(graphemeSegmenter.segment(text), (part) => part.segment);
+  if (!text) return [];
+  const segmenter = getSegmenter();
+  if (segmenter) {
+    return Array.from(segmenter.segment(text), (part) => part.segment);
   }
   return Array.from(text);
 }

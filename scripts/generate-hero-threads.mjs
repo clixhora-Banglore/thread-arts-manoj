@@ -3,18 +3,15 @@
  * Run before launch (never on the visitor's phone):
  *   node scripts/generate-hero-threads.mjs
  *
- * Currently outputs a crisp, symmetric thread-heart chord list using 160 pins
- * around a circle. Once `public/images/hero-portrait.jpg` is available, this
- * script can be extended with a greedy Radon/radon-residual solver on a
- * downsampled grayscale copy of `hero-portrait.jpg` to output the real
- * portrait chords into `src/data/heroThreadPattern.ts`.
+ * Also exports `generatePatternFromGrayscale` so `npm run photos` can generate
+ * a portrait thread pattern automatically when `hero-portrait` is added.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outPath = path.resolve(__dirname, '../src/data/heroThreadPattern.ts');
+const OUT_PATH = path.resolve(__dirname, '../src/data/heroThreadPattern.ts');
 
 const PINS = 160;
 const SIZE = 320;
@@ -22,7 +19,6 @@ const CX = SIZE / 2;
 const CY = SIZE / 2;
 const R = SIZE * 0.455;
 
-// Pin coordinates around the circle (index 0 at top, clockwise)
 const pins = Array.from({ length: PINS }, (_, i) => {
   const angle = (i / PINS) * Math.PI * 2 - Math.PI / 2;
   return {
@@ -31,111 +27,107 @@ const pins = Array.from({ length: PINS }, (_, i) => {
   };
 });
 
-/**
- * Signed distance proxy to a centered heart curve (classic cardioid-like parametric heart).
- * Returns high target darkness inside the heart edge and soft shading inside,
- * producing an authentic circular thread-portrait look with fine pin-to-pin chords.
- */
-function sampleTargetDarkness(px, py) {
-  // Normalize into roughly [-1.25, 1.25], upright heart (y up)
-  const nx = (px - CX) / (R * 0.72);
-  const ny = -(py - (CY + R * 0.05)) / (R * 0.72);
-  const eq = Math.pow(nx * nx + ny * ny - 0.85, 3) - nx * nx * Math.pow(ny, 3);
-  if (eq <= 0) {
-    // Stronger density near the heart outline, lighter airy weave inside
-    const edgeBoost = Math.exp(-Math.pow(eq * 2.1, 2));
-    return 0.42 + 0.58 * edgeBoost;
-  }
-  return Math.max(0, 0.32 * Math.exp(-eq * 4.5));
-}
-
-// Rasterize target darkness on a 128x128 grid once at build/author time
-const GRID = 128;
-const target = new Float32Array(GRID * GRID);
-for (let gy = 0; gy < GRID; gy++) {
-  for (let gx = 0; gx < GRID; gx++) {
-    const px = ((gx + 0.5) / GRID) * SIZE;
-    const py = ((gy + 0.5) / GRID) * SIZE;
-    const dx = px - CX;
-    const dy = py - CY;
-    if (dx * dx + dy * dy <= R * R) {
-      target[gy * GRID + gx] = sampleTargetDarkness(px, py);
-    }
-  }
-}
-
-// Precompute sample points along chord (i, j) via Bresenham-like sampling
-function chordPixels(a, b) {
+function chordPixels(a, b, grid) {
   const pa = pins[a];
   const pb = pins[b];
-  const x0 = Math.round((pa.x / SIZE) * (GRID - 1));
-  const y0 = Math.round((pa.y / SIZE) * (GRID - 1));
-  const x1 = Math.round((pb.x / SIZE) * (GRID - 1));
-  const y1 = Math.round((pb.y / SIZE) * (GRID - 1));
+  const x0 = Math.round((pa.x / SIZE) * (grid - 1));
+  const y0 = Math.round((pa.y / SIZE) * (grid - 1));
+  const x1 = Math.round((pb.x / SIZE) * (grid - 1));
+  const y1 = Math.round((pb.y / SIZE) * (grid - 1));
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
   const pts = [];
   for (let s = 0; s <= steps; s++) {
     const t = steps === 0 ? 0 : s / steps;
     const x = Math.round(x0 + (x1 - x0) * t);
     const y = Math.round(y0 + (y1 - y0) * t);
-    pts.push(y * GRID + x);
+    pts.push(y * grid + x);
   }
   return pts;
 }
 
-// Greedy string-art solver (runs offline here in Node, never on user phones)
-const TOTAL_THREADS = 680;
-const MIN_GAP = 16;
-const SUBTRACT_WEIGHT = 0.085;
-const residual = Float32Array.from(target);
-const used = new Set();
+export function generatePatternFromGrayscale(target, grid = 128, totalThreads = 680) {
+  const MIN_GAP = 16;
+  const SUBTRACT_WEIGHT = 0.085;
+  const residual = Float32Array.from(target);
+  const used = new Set();
 
-const sequence = [];
-let current = 0;
-sequence.push(current);
+  const sequence = [];
+  let current = 0;
+  sequence.push(current);
 
-for (let step = 0; step < TOTAL_THREADS; step++) {
-  let bestPin = -1;
-  let bestScore = -Infinity;
+  for (let step = 0; step < totalThreads; step++) {
+    let bestPin = -1;
+    let bestScore = -Infinity;
 
-  for (let candidate = 0; candidate < PINS; candidate++) {
-    const dist = Math.min(
-      Math.abs(candidate - current),
-      PINS - Math.abs(candidate - current),
-    );
-    if (dist < MIN_GAP) continue;
-    const key = current < candidate ? `${current}-${candidate}` : `${candidate}-${current}`;
-    if (used.has(key)) continue;
+    for (let candidate = 0; candidate < PINS; candidate++) {
+      const dist = Math.min(
+        Math.abs(candidate - current),
+        PINS - Math.abs(candidate - current),
+      );
+      if (dist < MIN_GAP) continue;
+      const key = current < candidate ? `${current}-${candidate}` : `${candidate}-${current}`;
+      if (used.has(key)) continue;
 
-    const pts = chordPixels(current, candidate);
-    let score = 0;
+      const pts = chordPixels(current, candidate, grid);
+      let score = 0;
+      for (let k = 0; k < pts.length; k++) {
+        score += residual[pts[k]];
+      }
+      const avg = score / pts.length;
+      if (avg > bestScore) {
+        bestScore = avg;
+        bestPin = candidate;
+      }
+    }
+
+    if (bestPin === -1) break;
+    const key = current < bestPin ? `${current}-${bestPin}` : `${bestPin}-${current}`;
+    used.add(key);
+
+    const pts = chordPixels(current, bestPin, grid);
     for (let k = 0; k < pts.length; k++) {
-      score += residual[pts[k]];
+      residual[pts[k]] = Math.max(-0.25, residual[pts[k]] - SUBTRACT_WEIGHT);
     }
-    const avg = score / pts.length;
-    if (avg > bestScore) {
-      bestScore = avg;
-      bestPin = candidate;
-    }
+
+    sequence.push(bestPin);
+    current = bestPin;
   }
 
-  if (bestPin === -1) break;
-  const key = current < bestPin ? `${current}-${bestPin}` : `${bestPin}-${current}`;
-  used.add(key);
-
-  const pts = chordPixels(current, bestPin);
-  for (let k = 0; k < pts.length; k++) {
-    residual[pts[k]] = Math.max(-0.25, residual[pts[k]] - SUBTRACT_WEIGHT);
-  }
-
-  sequence.push(bestPin);
-  current = bestPin;
-}
-
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-const content = `// Auto-generated by scripts/generate-hero-threads.mjs — do not compute on client phones.
+  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+  const content = `// Auto-generated by scripts/generate-hero-threads.mjs — do not compute on client phones.
 export const HERO_THREAD_PINS = ${PINS};
 export const HERO_THREAD_SEQUENCE: number[] = ${JSON.stringify(sequence)};
 `;
-fs.writeFileSync(outPath, content, 'utf8');
-console.log(`Generated ${sequence.length - 1} thread chords across ${PINS} pins -> ${outPath}`);
+  fs.writeFileSync(OUT_PATH, content, 'utf8');
+  return OUT_PATH;
+}
+
+function sampleHeartDarkness(px, py) {
+  const nx = (px - CX) / (R * 0.72);
+  const ny = -(py - (CY + R * 0.05)) / (R * 0.72);
+  const eq = Math.pow(nx * nx + ny * ny - 0.85, 3) - nx * nx * Math.pow(ny, 3);
+  if (eq <= 0) {
+    const edgeBoost = Math.exp(-Math.pow(eq * 2.1, 2));
+    return 0.42 + 0.58 * edgeBoost;
+  }
+  return Math.max(0, 0.32 * Math.exp(-eq * 4.5));
+}
+
+// Run heart generation only when executed directly from the CLI
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const GRID = 128;
+  const target = new Float32Array(GRID * GRID);
+  for (let gy = 0; gy < GRID; gy++) {
+    for (let gx = 0; gx < GRID; gx++) {
+      const px = ((gx + 0.5) / GRID) * SIZE;
+      const py = ((gy + 0.5) / GRID) * SIZE;
+      const dx = px - CX;
+      const dy = py - CY;
+      if (dx * dx + dy * dy <= R * R) {
+        target[gy * GRID + gx] = sampleHeartDarkness(px, py);
+      }
+    }
+  }
+  const outPath = generatePatternFromGrayscale(target, GRID, 680);
+  console.log(`Generated 680 thread heart chords across ${PINS} pins -> ${outPath}`);
+}

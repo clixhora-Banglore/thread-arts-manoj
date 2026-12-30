@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BEFORE_AFTER } from '../content';
-import { prefersReducedMotion } from '../utils/motion';
+import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
 import { GripDotsIcon } from './Icons';
 import { ImageSlot } from './ImageSlot';
 import { ThreadUnderline } from './ThreadMotif';
@@ -43,19 +43,23 @@ export function BeforeAfter() {
 
     sweepTimelineRef.current = tl;
 
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top 80%',
-      once: true,
-      onEnter: () => {
-        if (!userInteractedRef.current) {
-          tl.play();
-        }
-      },
-    });
+    let st: ScrollTrigger | null = null;
+    const cancelIdle = runWhenIdle(() => {
+      st = ScrollTrigger.create({
+        trigger: el,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => {
+          if (!userInteractedRef.current) {
+            tl.play();
+          }
+        },
+      });
+    }, 150);
 
     return () => {
-      st.kill();
+      cancelIdle();
+      st?.kill();
       tl.kill();
       sweepTimelineRef.current = null;
     };

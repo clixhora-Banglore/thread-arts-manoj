@@ -57,10 +57,11 @@ export function ImageSlot({
       role="img"
       aria-label={alt}
       className={`flex flex-col items-center justify-center text-center border border-dashed border-ink-subtle ${
-        dark ? 'bg-[#1D1B1A] text-on-ink/85' : 'bg-surface-warm text-ink-muted'
+        dark ? 'bg-[#1D1B1A] text-on-ink' : 'bg-surface-warm text-ink-muted'
       } ${compact ? 'p-2 gap-1' : 'p-4 gap-1.5'} ${className}`}
     >
       <span
+        aria-hidden="true"
         className={`font-label uppercase tracking-wide font-semibold leading-tight text-pretty ${
           compact ? 'text-[10px]' : 'text-[12px]'
         } ${labelClassName}`}
@@ -68,7 +69,7 @@ export function ImageSlot({
         {slotLabel}
       </span>
       {!compact && (
-        <span className={`font-body text-[11px] leading-tight opacity-70 break-all`}>
+        <span aria-hidden="true" className="font-body text-[11px] leading-tight break-all">
           public/images/{file}
         </span>
       )}

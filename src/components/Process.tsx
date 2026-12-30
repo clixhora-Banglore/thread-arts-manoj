@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROCESS } from '../content';
-import { prefersReducedMotion } from '../utils/motion';
+import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
 import { ImageSlot } from './ImageSlot';
 import { ThreadUnderline } from './ThreadMotif';
 
@@ -15,27 +15,27 @@ function ThreadCircle({ step }: { step: number }) {
     const svg = svgRef.current;
     if (!svg || prefersReducedMotion()) return;
 
-    const lines = Array.from(svg.querySelectorAll('line'));
-    lines.forEach((line) => {
-      const length = line.getTotalLength();
-      gsap.set(line, { strokeDasharray: length, strokeDashoffset: length });
-    });
-
-    const tween = gsap.to(lines, {
-      strokeDashoffset: 0,
-      duration: 0.45,
-      stagger: 0.08,
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: svg,
-        start: 'top 86%',
-        once: true,
-      },
-    });
+    let tween: gsap.core.Tween | null = null;
+    const cancel = runWhenIdle(() => {
+      const lines = Array.from(svg.querySelectorAll('line'));
+      gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
+      tween = gsap.to(lines, {
+        strokeDashoffset: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: svg,
+          start: 'top 86%',
+          once: true,
+        },
+      });
+    }, 150);
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      cancel();
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
     };
   }, []);
 
@@ -50,26 +50,26 @@ function ThreadCircle({ step }: { step: number }) {
       <svg ref={svgRef} className="absolute inset-0 w-full h-full" viewBox="0 0 44 44" fill="none" aria-hidden="true">
         {step >= 1 && (
           <>
-            <line x1="12" y1="6" x2="36" y2="28" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
-            <line x1="8" y1="22" x2="34" y2="10" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
+            <line pathLength={1} x1="12" y1="6" x2="36" y2="28" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
+            <line pathLength={1} x1="8" y1="22" x2="34" y2="10" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
           </>
         )}
         {step >= 2 && (
           <>
-            <line x1="16" y1="4" x2="28" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
-            <line x1="4" y1="18" x2="40" y2="24" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
+            <line pathLength={1} x1="16" y1="4" x2="28" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
+            <line pathLength={1} x1="4" y1="18" x2="40" y2="24" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
           </>
         )}
         {step >= 3 && (
           <>
-            <line x1="30" y1="4" x2="12" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
-            <line x1="8" y1="36" x2="38" y2="16" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
+            <line pathLength={1} x1="30" y1="4" x2="12" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
+            <line pathLength={1} x1="8" y1="36" x2="38" y2="16" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
           </>
         )}
         {step >= 4 && (
           <>
-            <line x1="22" y1="2" x2="22" y2="42" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
-            <line x1="2" y1="12" x2="42" y2="30" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
+            <line pathLength={1} x1="22" y1="2" x2="22" y2="42" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
+            <line pathLength={1} x1="2" y1="12" x2="42" y2="30" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
           </>
         )}
       </svg>

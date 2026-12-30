@@ -26,7 +26,6 @@ export function Navbar() {
         <a
           href="#top"
           className="flex flex-col items-start leading-none shrink-0"
-          aria-label={`${SITE.brandScript} by ${SITE.brandSub}`}
         >
           <span className="font-script text-script-logo text-ink">{SITE.brandScript}</span>
           <span className="font-label text-label-eyebrow uppercase text-ink-muted pl-gutter-xs">

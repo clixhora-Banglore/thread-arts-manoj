@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { HERO_THREAD_PINS, HERO_THREAD_SEQUENCE } from '../data/heroThreadPattern';
-import { prefersReducedMotion } from '../utils/motion';
+import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
 
 interface HeroThreadCanvasProps {
   /** When true, fades canvas out after threads finish to reveal public/images/hero-portrait.jpg. */
@@ -37,6 +37,13 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
     let cx = 0;
     let cy = 0;
     let pins: Array<{ x: number; y: number }> = [];
+    let drawn = 0;
+    let rafId = 0;
+    let isVisible = true;
+    let lastTimestamp = 0;
+    let elapsed = 0;
+    let fadeTimeout = 0;
+    let disposed = false;
 
     const setupSize = () => {
       const rect = container.getBoundingClientRect();
@@ -76,7 +83,9 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       }
     };
 
+    // Draws ONLY the new segments [from, to) — never re-draws previous threads
     const drawSegmentRange = (from: number, to: number) => {
+      if (to <= from) return;
       ctx.strokeStyle = 'rgba(17, 17, 17, 0.22)';
       ctx.lineWidth = Math.max(0.45, width * 0.0017);
       ctx.beginPath();
@@ -89,23 +98,8 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       ctx.stroke();
     };
 
-    setupSize();
-    drawBase();
-
-    if (reduced) {
-      drawSegmentRange(0, TOTAL_SEGMENTS);
-      return;
-    }
-
-    let drawn = 0;
-    let rafId = 0;
-    let isVisible = true;
-    let lastTimestamp = 0;
-    let elapsed = 0;
-    let fadeTimeout = 0;
-
     const tick = (timestamp: number) => {
-      if (!isVisible) {
+      if (disposed || !isVisible) {
         lastTimestamp = 0;
         rafId = 0;
         return;
@@ -119,7 +113,6 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       elapsed += delta;
 
       const progress = Math.min(elapsed / DRAW_DURATION_MS, 1);
-      // Gentle ease-out so the final threads tighten crisply into place
       const eased = 1 - Math.pow(1 - progress, 2.2);
       const targetDrawn = Math.round(eased * TOTAL_SEGMENTS);
 
@@ -130,38 +123,25 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
-      } else if (hasRealPortrait) {
-        fadeTimeout = window.setTimeout(() => {
-          setFadedOut(true);
-        }, 250);
+      } else {
+        rafId = 0;
+        if (hasRealPortrait) {
+          fadeTimeout = window.setTimeout(() => {
+            if (!disposed) setFadedOut(true);
+          }, 250);
+        }
       }
     };
 
     const startLoop = () => {
-      if (!rafId && drawn < TOTAL_SEGMENTS && isVisible) {
+      if (!disposed && !rafId && drawn < TOTAL_SEGMENTS && isVisible) {
         lastTimestamp = 0;
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const observer =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            ([entry]) => {
-              isVisible = entry.isIntersecting;
-              if (isVisible) {
-                startLoop();
-              } else if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-            },
-            { threshold: 0.05 },
-          )
-        : null;
-
-    observer?.observe(container);
-    startLoop();
+    let observer: IntersectionObserver | null = null;
+    let resizeAttached = false;
 
     const onResize = () => {
       const currentDrawn = drawn;
@@ -169,11 +149,46 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       drawBase();
       drawSegmentRange(0, currentDrawn);
     };
-    window.addEventListener('resize', onResize, { passive: true });
+
+    // Start drawing only after page load and browser idle so startup never blocks paint
+    const cancelIdle = runWhenIdle(() => {
+      if (disposed) return;
+      setupSize();
+      drawBase();
+
+      if (reduced) {
+        drawSegmentRange(0, TOTAL_SEGMENTS);
+        drawn = TOTAL_SEGMENTS;
+        return;
+      }
+
+      observer =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              ([entry]) => {
+                isVisible = entry.isIntersecting;
+                if (isVisible) {
+                  startLoop();
+                } else if (rafId) {
+                  window.cancelAnimationFrame(rafId);
+                  rafId = 0;
+                }
+              },
+              { threshold: 0.05 },
+            )
+          : null;
+
+      observer?.observe(container);
+      startLoop();
+      window.addEventListener('resize', onResize, { passive: true });
+      resizeAttached = true;
+    }, 250);
 
     return () => {
+      disposed = true;
+      cancelIdle();
       observer?.disconnect();
-      window.removeEventListener('resize', onResize);
+      if (resizeAttached) window.removeEventListener('resize', onResize);
       if (rafId) window.cancelAnimationFrame(rafId);
       if (fadeTimeout) window.clearTimeout(fadeTimeout);
     };
