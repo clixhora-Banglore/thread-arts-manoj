@@ -55,6 +55,8 @@ export interface FaqItem {
 }
 
 export const SITE = {
+  // Set to true only for public launch (removes noindex tag and hides "Test version" label)
+  isLive: false,
   brandScript: 'Thread Arts',
   brandSub: 'MANOJ',
   handle: '@thread_arts_manoj',
@@ -535,6 +537,7 @@ export const FINAL_CLOSE = {
 
 export const FOOTER = {
   tagline: 'Every picture holds a story.',
+  testVersionLabel: 'Test version',
   links: [
     { label: 'Instagram', href: SITE.instagramUrl, external: true },
     { label: 'WhatsApp', href: SITE.whatsappUrl, external: true },

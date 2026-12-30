@@ -14,8 +14,42 @@ function getAvailableImages() {
     .filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file));
 }
 
+function readIsLiveFlag() {
+  const contentPath = path.resolve(__dirname, 'src/content.ts');
+  if (!fs.existsSync(contentPath)) return false;
+  const source = fs.readFileSync(contentPath, 'utf8');
+  return /\bisLive\s*:\s*true\b/.test(source);
+}
+
+function noIndexPlugin() {
+  const isLive = readIsLiveFlag();
+  return {
+    name: 'thread-arts-noindex',
+    transformIndexHtml() {
+      if (isLive) return [];
+      return [
+        {
+          tag: 'meta',
+          attrs: { name: 'robots', content: 'noindex, nofollow' },
+          injectTo: 'head',
+        },
+      ];
+    },
+    generateBundle() {
+      const robotsContent = isLive
+        ? 'User-agent: *\nAllow: /\n'
+        : 'User-agent: *\nDisallow: /\n';
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: robotsContent,
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), noIndexPlugin()],
   define: {
     __AVAILABLE_IMAGES__: JSON.stringify(getAvailableImages()),
   },
