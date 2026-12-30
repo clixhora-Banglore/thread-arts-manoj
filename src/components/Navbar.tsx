@@ -29,12 +29,13 @@ export function Navbar() {
       <header className="relative z-30 w-full max-w-[1200px] mx-auto px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
         <a
           href="#top"
-          className="flex flex-col items-start leading-none shrink-0"
+          className="inline-flex items-center shrink-0 min-h-[44px]"
         >
-          <span className="font-script text-script-logo text-ink">{SITE.brandScript}</span>
-          <span className="font-label text-label-eyebrow uppercase text-ink-muted pl-gutter-xs">
-            {SITE.brandSub}
-          </span>
+          <img
+            src="/images/logo.png"
+            alt={`${SITE.brandScript} ${SITE.brandSub}`}
+            className="h-11 sm:h-12 w-auto object-contain"
+          />
         </a>
 
         {/* Desktop navigation */}
@@ -79,12 +80,13 @@ export function Navbar() {
             <a
               href="#top"
               onClick={() => setMenuOpen(false)}
-              className="flex flex-col items-start leading-none"
+              className="inline-flex items-center min-h-[44px]"
             >
-              <span className="font-script text-script-logo text-ink">{SITE.brandScript}</span>
-              <span className="font-label text-label-eyebrow uppercase text-ink-muted pl-gutter-xs">
-                {SITE.brandSub}
-              </span>
+              <img
+                src="/images/logo.png"
+                alt={`${SITE.brandScript} ${SITE.brandSub}`}
+                className="h-11 w-auto object-contain"
+              />
             </a>
             <button
               type="button"

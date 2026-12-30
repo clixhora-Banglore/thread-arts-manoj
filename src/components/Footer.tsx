@@ -8,12 +8,14 @@ export function Footer() {
       <div className="max-w-[720px] mx-auto flex flex-col items-center text-center gap-gutter-md">
         <a
           href="#top"
-          className="flex flex-col items-center leading-none"
+          className="inline-flex items-center justify-center min-h-[44px]"
         >
-          <span className="font-script text-script-logo text-ink">{SITE.brandScript}</span>
-          <span className="font-label text-label-eyebrow uppercase text-ink-muted mt-0.5">
-            {SITE.brandSub}
-          </span>
+          <img
+            src="/images/logo.png"
+            alt={`${SITE.brandScript} ${SITE.brandSub}`}
+            loading="lazy"
+            className="h-16 sm:h-20 w-auto object-contain"
+          />
         </a>
 
         <p className="font-body text-body-md text-ink-muted">{FOOTER.tagline}</p>

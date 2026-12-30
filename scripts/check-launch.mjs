@@ -126,6 +126,14 @@ if (!fs.existsSync(path.join(ROOT, 'public', 'og-image.png'))) {
 }
 
 // 3. Check unconfirmed settings in src/content.ts
+const confirmed = [
+  'WhatsApp number confirmed: 8749041522',
+  'One size (24 inch) portrait pricing confirmed: 1 Person ₹4,999 (was ₹8,000), Couple ₹6,499, 3+ Ask on WhatsApp',
+  'Included items & free home delivery all over India confirmed (urgent orders: small extra charge)',
+  'Payment confirmed: ₹500 advance, rest cash on delivery (website takes no payment)',
+  'Damage replacement guarantee & FAQ answers confirmed',
+];
+
 contentLines.forEach((line, idx) => {
   const ln = idx + 1;
   if (/\bisLive\s*:\s*false\b/.test(line)) {
@@ -134,14 +142,8 @@ contentLines.forEach((line, idx) => {
   if (/https:\/\/\[/.test(line)) {
     issues.unconfirmed.push(`src/content.ts:${ln}  SITE.siteUrl is still a placeholder`);
   }
-  if (/minimumDaysNeeded\s*:/.test(line)) {
-    const prevLine = contentLines[idx - 1] || '';
-    if (/confirm/i.test(prevLine) || /confirm/i.test(line)) {
-      issues.unconfirmed.push(`src/content.ts:${ln}  ORDER_FORM.minimumDaysNeeded needs confirmation from Manoj`);
-    }
-  }
-  if (/whatsappUrl\s*:/.test(line)) {
-    issues.unconfirmed.push(`src/content.ts:${ln}  SITE.whatsappUrl (confirm number with Manoj before launch)`);
+  if (/Waiting for Manoj's approval/i.test(line)) {
+    issues.unconfirmed.push(`src/content.ts:${ln + 1}  MEET_MANOJ.story is drafted and waiting for Manoj's approval`);
   }
 });
 
@@ -155,7 +157,10 @@ const totalIssues =
 
 console.log('=== Launch Readiness Check ===\n');
 
-console.log(`[BRACKET] placeholders (${issues.placeholders.length}):`);
+console.log(`Confirmed details (${confirmed.length}):`);
+confirmed.forEach((c) => console.log(`  ✓ ${c}`));
+
+console.log(`\n[BRACKET] placeholders (${issues.placeholders.length}):`);
 if (issues.placeholders.length === 0) console.log('  ✓ None');
 else issues.placeholders.forEach((p) => console.log(`  - ${p}`));
 

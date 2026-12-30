@@ -1,5 +1,5 @@
-import { SIZES } from '../content';
-import { SmallBowSvg } from './Icons';
+import { SITE, SIZES } from '../content';
+import { SmallBowSvg, WhatsAppIcon } from './Icons';
 import { ThreadUnderline } from './ThreadMotif';
 
 interface SizesProps {
@@ -27,9 +27,72 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg items-stretch">
         {SIZES.options.map((option) => {
           const isSelected = selectedSize === option.name;
-          const showFeaturedFrame = isSelected || (!selectedSize && Boolean(option.featured));
+          const showFeaturedBorder = isSelected || (!selectedSize && Boolean(option.featured));
 
-          return showFeaturedFrame ? (
+          const inner = (
+            <div
+              className={`bg-surface ${
+                showFeaturedBorder ? 'rounded-[16px]' : 'rounded-card'
+              } p-gutter-lg flex flex-col gap-gutter-sm h-full justify-between`}
+            >
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="self-start inline-flex items-center px-2.5 py-0.5 rounded-pill border border-dashed border-ink-subtle bg-ivory font-label text-[12px] font-semibold text-ink-muted">
+                  {option.sizeLabel}
+                </span>
+
+                <div className="flex items-baseline justify-between gap-gutter-sm pt-1">
+                  <h3 className="font-headline text-headline-card text-ink">{option.name}</h3>
+                  <div className="flex flex-col items-end shrink-0">
+                    {option.regularPrice && (
+                      <span className="font-body text-[14px] text-ink-muted line-through tabular-nums whitespace-nowrap">
+                        {option.regularPrice}
+                      </span>
+                    )}
+                    <span className="font-body text-body-lg font-semibold text-ink tabular-nums whitespace-nowrap">
+                      {option.price}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="font-body text-body-md text-ink-muted text-pretty pt-1">
+                  {option.included}
+                </p>
+                {option.delivery && (
+                  <p className="font-body text-body-md text-ink font-medium">{option.delivery}</p>
+                )}
+                {option.payment && (
+                  <p className="font-body text-[14px] text-ink-muted">{option.payment}</p>
+                )}
+              </div>
+
+              {option.opensWhatsApp && (
+                <span className="inline-flex items-center gap-gutter-xs font-label text-label-button text-thread-purple pt-2">
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <span>Message on WhatsApp →</span>
+                </span>
+              )}
+            </div>
+          );
+
+          if (option.opensWhatsApp) {
+            const href = option.whatsAppPrompt
+              ? `${SITE.whatsappUrl}?text=${encodeURIComponent(option.whatsAppPrompt)}`
+              : SITE.whatsappUrl;
+
+            return (
+              <a
+                key={option.id}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-press card-lift bg-surface rounded-card border border-dashed border-ink-subtle shadow-card h-full text-left w-full block hover:border-ink-muted"
+              >
+                {inner}
+              </a>
+            );
+          }
+
+          return showFeaturedBorder ? (
             <button
               key={option.id}
               type="button"
@@ -45,16 +108,7 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
                   <SmallBowSvg />
                 </div>
               )}
-              <div className="bg-surface rounded-[16px] p-gutter-lg flex flex-col gap-gutter-xs h-full">
-                <div className="flex items-baseline justify-between gap-gutter-sm">
-                  <h3 className="font-headline text-headline-card text-ink">{option.name}</h3>
-                  <span className="font-body text-body-lg font-semibold text-ink tabular-nums whitespace-nowrap">
-                    {option.price}
-                  </span>
-                </div>
-                <p className="font-body text-body-md text-ink-muted">{option.included}</p>
-                <p className="font-body text-body-md text-ink-muted">{option.delivery}</p>
-              </div>
+              {inner}
             </button>
           ) : (
             <button
@@ -62,16 +116,9 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectSize(option.name)}
-              className="btn-press card-lift bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-lg shadow-card flex flex-col gap-gutter-xs h-full text-left w-full hover:border-ink-muted"
+              className="btn-press card-lift bg-surface rounded-card border border-dashed border-ink-subtle shadow-card h-full text-left w-full block hover:border-ink-muted"
             >
-              <div className="flex items-baseline justify-between gap-gutter-sm w-full">
-                <h3 className="font-headline text-headline-card text-ink">{option.name}</h3>
-                <span className="font-body text-body-lg font-semibold text-ink tabular-nums whitespace-nowrap">
-                  {option.price}
-                </span>
-              </div>
-              <p className="font-body text-body-md text-ink-muted">{option.included}</p>
-              <p className="font-body text-body-md text-ink-muted">{option.delivery}</p>
+              {inner}
             </button>
           );
         })}

@@ -8,6 +8,8 @@ import {
   countGraphemes,
   formatDisplayDate,
   getMinDateIso,
+  getPortraitOption,
+  getPortraitPaymentBreakdown,
   getTooEarlyDateMessage,
   isAcceptedPhotoFile,
   isTooEarlyDate,
@@ -276,6 +278,8 @@ export function OrderForm({ data, step, onStepChange, onUpdateData }: OrderFormP
           ? step2.heading
           : step3.heading;
 
+  const selectedOption = getPortraitOption(data.size);
+  const paymentBreakdown = getPortraitPaymentBreakdown(data.size);
   const summaryTitle = `${data.occasion || step3.summaryEmptyOccasion}\u00A0· ${data.size || step3.summaryEmptySize}`;
 
   return (
@@ -532,6 +536,9 @@ export function OrderForm({ data, step, onStepChange, onUpdateData }: OrderFormP
                 <p id="preferred-date-note" className="font-body text-[13px] leading-[19px] text-ink-muted">
                   {step2.dateHelperNote}
                 </p>
+                <p className="font-body text-[13px] leading-[19px] text-ink-muted">
+                  {step2.urgentHelperNote}
+                </p>
               </div>
 
               {/* Gift Message + live "For You" card */}
@@ -688,9 +695,40 @@ export function OrderForm({ data, step, onStepChange, onUpdateData }: OrderFormP
                   <div className="flex items-baseline justify-between gap-gutter-sm">
                     <dt className="font-body text-body-md text-ink-muted">{step3.summaryRows.size.label}</dt>
                     <dd className="font-label text-label-button text-ink text-right">
-                      {data.size || step3.summaryEmptySize}
+                      {selectedOption
+                        ? `${selectedOption.name}, ${selectedOption.sizeLabel}`
+                        : data.size || step3.summaryEmptySize}
                     </dd>
                   </div>
+                  {paymentBreakdown ? (
+                    <>
+                      <div className="flex items-baseline justify-between gap-gutter-sm pt-gutter-xs border-t border-dashed border-ink-subtle">
+                        <dt className="font-body text-body-md text-ink-muted min-w-0">{step3.summaryRows.price.label}</dt>
+                        <dd className="font-label text-label-button text-ink text-right tabular-nums shrink-0 whitespace-nowrap">
+                          {paymentBreakdown.priceLabel}
+                        </dd>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-gutter-sm">
+                        <dt className="font-body text-body-md text-ink-muted min-w-0">{step3.summaryRows.advance.label}</dt>
+                        <dd className="font-label text-label-button text-ink text-right tabular-nums shrink-0 whitespace-nowrap">
+                          {paymentBreakdown.advanceLabel}
+                        </dd>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-gutter-sm">
+                        <dt className="font-body text-body-md text-ink-muted min-w-0">{step3.summaryRows.balance.label}</dt>
+                        <dd className="font-label text-label-button text-ink text-right tabular-nums shrink-0 whitespace-nowrap">
+                          {paymentBreakdown.balanceLabel}
+                        </dd>
+                      </div>
+                    </>
+                  ) : selectedOption ? (
+                    <div className="flex items-baseline justify-between gap-gutter-sm pt-gutter-xs border-t border-dashed border-ink-subtle">
+                      <dt className="font-body text-body-md text-ink-muted">{step3.summaryRows.price.label}</dt>
+                      <dd className="font-label text-label-button text-ink text-right">
+                        {step3.summaryRows.customPrice.label}
+                      </dd>
+                    </div>
+                  ) : null}
                   {data.preferredDate && (
                     <div className="flex items-baseline justify-between gap-gutter-sm">
                       <dt className="font-body text-body-md text-ink-muted">{step3.summaryRows.date.label}</dt>

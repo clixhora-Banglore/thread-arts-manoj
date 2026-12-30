@@ -1,4 +1,4 @@
-import { ORDER_FORM, SITE } from '../content';
+import { ORDER_FORM, SITE, SIZES, type SizeOption } from '../content';
 
 export interface OrderData {
   occasion: string;
@@ -67,10 +67,41 @@ export function isTooEarlyDate(dateStr: string): boolean {
 }
 
 export function getTooEarlyDateMessage(): string {
-  return ORDER_FORM.step2.pastDateError.replace(
-    /\d+/,
-    String(ORDER_FORM.minimumDaysNeeded),
-  );
+  return ORDER_FORM.step2.pastDateError;
+}
+
+export function formatInr(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN')}`;
+}
+
+export function getPortraitOption(name: string): SizeOption | undefined {
+  return SIZES.options.find((opt) => opt.name === name);
+}
+
+export function getPortraitPaymentBreakdown(name: string): {
+  priceLabel: string;
+  advanceLabel: string;
+  balanceLabel: string;
+} | null {
+  const option = getPortraitOption(name);
+  if (!option || option.priceValue === null) return null;
+  const advance = SIZES.advanceAmount;
+  const balance = Math.max(0, option.priceValue - advance);
+  return {
+    priceLabel: formatInr(option.priceValue),
+    advanceLabel: formatInr(advance),
+    balanceLabel: formatInr(balance),
+  };
+}
+
+export function formatPortraitForMessage(name: string): string {
+  const trimmed = name.trim();
+  const option = getPortraitOption(trimmed);
+  if (!option) return trimmed;
+  if (option.priceValue !== null) {
+    return `${option.name}, ${option.sizeLabel}, ${formatInr(option.priceValue)}`;
+  }
+  return `${option.name}, ${option.sizeLabel}, Price on WhatsApp`;
 }
 
 interface GraphemeSegmenter {
@@ -130,7 +161,9 @@ export function buildWhatsAppMessage(data: OrderData): string {
   const detailLines: string[] = [];
 
   if (data.occasion.trim()) detailLines.push(`${t.occasionPrefix} ${data.occasion.trim()}`);
-  if (data.size.trim()) detailLines.push(`${t.sizePrefix} ${data.size.trim()}`);
+  if (data.size.trim()) {
+    detailLines.push(`${t.sizePrefix} ${formatPortraitForMessage(data.size)}`);
+  }
   if (data.preferredDate.trim()) {
     detailLines.push(`${t.datePrefix} ${formatDisplayDate(data.preferredDate.trim())}`);
   }
@@ -149,7 +182,9 @@ export function buildWhatsAppMessage(data: OrderData): string {
   if (fromLines.length > 0) {
     sections.push(`${t.fromHeading}\n${fromLines.join('\n')}`);
   }
-  sections.push(t.closing);
+  const option = getPortraitOption(data.size.trim());
+  const closing = option && option.priceValue === null ? t.closingCustom : t.closing;
+  sections.push(closing);
 
   return sections.join('\n\n');
 }

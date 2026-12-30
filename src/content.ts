@@ -41,9 +41,15 @@ export interface ReviewItem {
 export interface SizeOption {
   id: string;
   name: string;
+  sizeLabel: string;
   price: string;
+  priceValue: number | null;
+  regularPrice?: string;
   included: string;
-  delivery: string;
+  delivery?: string;
+  payment?: string;
+  opensWhatsApp?: boolean;
+  whatsAppPrompt?: string;
   featured?: boolean;
 }
 
@@ -79,7 +85,7 @@ export const NAV = {
   links: [
     { label: 'Reactions', href: '#reactions' },
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Sizes', href: '#sizes' },
+    { label: 'Prices', href: '#sizes' },
     { label: 'Reviews', href: '#reviews' },
     { label: 'FAQ', href: '#faq' },
   ] satisfies NavLink[],
@@ -96,11 +102,11 @@ export const HERO = {
   primaryCta: 'Order on WhatsApp',
   secondaryCta: 'Watch Reactions',
   secondaryHref: '#reactions',
-  sizesLink: 'See sizes and prices ↓',
+  sizesLink: 'See prices ↓',
   sizesHref: '#sizes',
   image: {
     file: 'hero-portrait.jpg',
-    alt: 'Finished circular black thread portrait resting outdoors on green grass in a white round frame',
+    alt: 'Finished circular black thread portrait resting outdoors on green grass with a round white border',
     slotLabel: '[PHOTO: circular thread portrait]',
   } satisfies ImageAsset,
 } as const;
@@ -218,11 +224,11 @@ export const PROCESS = {
     {
       number: 2,
       title: 'We confirm the details',
-      description: 'Size and date, agreed with you first.',
-      badges: ['[SIZES]', '[DELIVERY TIME]'],
+      description: 'Portrait and date, agreed with you first.',
+      badges: ['24 inch'],
       image: {
         file: 'process-2-confirm.jpg',
-        alt: 'Confirming size and delivery details beside a round white frame',
+        alt: 'Confirming portrait and date details beside a round white border',
         slotLabel: '[PHOTO: confirming order details]',
       },
     },
@@ -240,7 +246,7 @@ export const PROCESS = {
       number: 4,
       title: 'They open it. They feel it.',
       description: 'Packed with care.',
-      badges: ['[SHIPPING AREAS]'],
+      badges: ['Free delivery all over India'],
       image: {
         file: 'process-4-gift.jpg',
         alt: 'Packed gift box tied with ribbon ready to be opened',
@@ -351,7 +357,9 @@ export const MEET_MANOJ = {
   headlineStart: 'Meet',
   headlineAccent: 'Manoj.',
   photoLabel: '[REAL PHOTO OF MANOJ]',
-  story: "[MANOJ'S STORY]",
+  // Waiting for Manoj's approval before launch
+  story:
+    'Every portrait I make is made purely by hand. No printing, just thread. I believe thread connects, and that is what I want each portrait to do: connect you with someone you love.',
   signature: 'Manoj',
   badge: 'Handmade by Manoj',
   image: {
@@ -364,30 +372,42 @@ export const MEET_MANOJ = {
 export const SIZES = {
   id: 'sizes',
   headlineStart: 'Choose your',
-  headlineAccent: 'size.',
-  note: 'Final price confirmed on WhatsApp before you pay anything.',
+  headlineAccent: 'portrait.',
+  sizeLabel: '24 inch',
+  advanceAmount: 500,
+  note: 'Pay ₹500 in advance to confirm your order. Pay the rest in cash on delivery. No payment is taken on this website.',
   options: [
     {
-      id: 'size-1',
-      name: '[SIZE 1]',
-      price: '₹[PRICE]',
-      included: "[WHAT'S INCLUDED]",
-      delivery: '[DELIVERY TIME]',
+      id: 'one-person',
+      name: '1 Person',
+      sizeLabel: '24 inch',
+      price: '₹4,999',
+      priceValue: 4999,
+      regularPrice: '₹8,000',
+      included: 'Handmade thread art, gift wrap, premium card & greeting card',
+      delivery: 'Free home delivery all over India',
+      payment: '₹500 advance, rest on delivery',
     },
     {
-      id: 'size-2',
-      name: '[SIZE 2]',
-      price: '₹[PRICE]',
-      included: "[WHAT'S INCLUDED]",
-      delivery: '[DELIVERY TIME]',
+      id: 'couple',
+      name: 'Couple',
+      sizeLabel: '24 inch',
+      price: '₹6,499',
+      priceValue: 6499,
+      included: 'Handmade thread art, gift wrap, premium card & greeting card',
+      delivery: 'Free home delivery all over India',
+      payment: '₹500 advance, rest on delivery',
       featured: true,
     },
     {
-      id: 'custom',
-      name: 'Custom',
-      price: '₹[PRICE]',
-      included: "[WHAT'S INCLUDED]",
-      delivery: '[DELIVERY TIME]',
+      id: 'three-plus',
+      name: '3 or More People',
+      sizeLabel: '24 inch',
+      price: 'Ask for price',
+      priceValue: null,
+      included: 'Message us on WhatsApp for a custom quote',
+      opensWhatsApp: true,
+      whatsAppPrompt: "Hi Manoj! I'd like to ask for the price of a 24 inch handmade thread portrait for 3 or more people.",
     },
   ] satisfies SizeOption[],
 } as const;
@@ -396,10 +416,10 @@ export const ORDER_FORM = {
   id: 'order',
   headlineStart: 'Order your',
   headlineAccent: 'memory.',
-  // To be confirmed by Manoj before launch
-  minimumDaysNeeded: 7,
+  // Tomorrow onwards; Manoj confirms exact date availability on WhatsApp
+  minimumDaysNeeded: 1,
   previewNote: 'Preview only. Your final piece is made by hand.',
-  priceNote: 'Final price confirmed on WhatsApp before you pay anything.',
+  priceNote: 'No payment is taken on this website. Manoj will confirm everything on WhatsApp.',
   attachPhotoNote: 'Please attach your photo in the chat.',
   step1: {
     label: 'Step 1 of 3',
@@ -436,13 +456,14 @@ export const ORDER_FORM = {
       'A Memory to Keep',
       'Other',
     ],
-    sizeLabel: 'Size',
-    sizeRequiredError: 'Please choose a size to continue.',
-    sizes: ['[SIZE 1]', '[SIZE 2]', 'Custom'],
+    sizeLabel: 'Portrait (24 inch)',
+    sizeRequiredError: 'Please choose a portrait option to continue.',
+    sizes: ['1 Person', 'Couple', '3 or More People'],
     dateLabel: 'Preferred date',
     dateHelperNote: 'Manoj will confirm if this date is possible.',
+    urgentHelperNote: 'Need it sooner? Message us. Urgent orders have a small extra charge.',
     optionalTag: '(optional)',
-    pastDateError: 'Please pick a date at least 7 days from today.',
+    pastDateError: 'Please pick a future date.',
     messageLabel: 'Gift message',
     messageMaxLength: 200,
     messagePlaceholder: 'Write a note to tuck inside...',
@@ -461,12 +482,16 @@ export const ORDER_FORM = {
     cityRequiredError: 'Please enter your city.',
     summaryEyebrow: 'ORDER SUMMARY',
     summaryEmptyOccasion: 'Choose occasion',
-    summaryEmptySize: 'Choose size',
+    summaryEmptySize: 'Choose portrait',
     summarySlotLabel: '[PHOTO: preview]',
     summaryNoPhoto: 'Attach in chat',
     summaryRows: {
       occasion: { label: 'Occasion' },
-      size: { label: 'Size' },
+      size: { label: 'Portrait' },
+      price: { label: 'Price' },
+      advance: { label: 'Advance (paid after Manoj confirms on WhatsApp)' },
+      balance: { label: 'Pay on delivery' },
+      customPrice: { label: 'Price confirmed on WhatsApp' },
       date: { label: 'Preferred date' },
       message: { label: 'Gift message' },
     },
@@ -484,13 +509,14 @@ export const ORDER_FORM = {
     greeting: "Hi Manoj! I'd like to order a handmade thread portrait.",
     detailsHeading: '*Order details*',
     occasionPrefix: 'Occasion:',
-    sizePrefix: 'Size:',
+    sizePrefix: 'Portrait:',
     datePrefix: 'Preferred date:',
     messagePrefix: 'Gift message:',
     fromHeading: '*From*',
     namePrefix: 'Name:',
     cityPrefix: 'City:',
-    closing: "I'll attach my photo here. Please confirm the final price and delivery date.",
+    closing: "I'll attach my photo here. Please confirm the details and delivery date.",
+    closingCustom: "I'll attach my photo here. Please tell me the price and delivery date.",
   },
 } as const;
 
@@ -502,8 +528,19 @@ export const FAQ = {
     {
       id: 'cost',
       question: 'How much does it cost?',
-      answer: '[PRICE RANGE]',
+      answer:
+        'A 24 inch portrait is ₹4,999 for one person and ₹6,499 for a couple. For 3 or more people, message us on WhatsApp.',
       defaultOpen: true,
+    },
+    {
+      id: 'included',
+      question: 'What is included?',
+      answer: 'Your handmade thread art, gift wrap, a premium card and a greeting card.',
+    },
+    {
+      id: 'look-like-photos',
+      question: 'Will it look like the photos?',
+      answer: 'Yes. It arrives with the round white border you see in our photos and reels.',
     },
     {
       id: 'real-thread',
@@ -517,18 +554,23 @@ export const FAQ = {
     },
     {
       id: 'delivery-time',
-      question: 'How long does it take to make and deliver?',
-      answer: '[MAKING AND DELIVERY TIME]',
+      question: 'How long does it take?',
+      answer: 'Tell us the date you need it, and Manoj will confirm on WhatsApp before you pay.',
     },
     {
       id: 'shipping',
-      question: 'Where do you deliver and what does shipping cost?',
-      answer: '[SHIPPING AREAS AND CHARGES]',
+      question: 'Where do you deliver?',
+      answer: 'We deliver all over India, and home delivery is free. Urgent orders have a small extra charge.',
     },
     {
       id: 'payment',
       question: 'How do I pay?',
-      answer: '[PAYMENT METHOD]',
+      answer: 'Pay ₹500 in advance to confirm your order. Pay the rest in cash on delivery.',
+    },
+    {
+      id: 'damaged',
+      question: 'What if it arrives damaged?',
+      answer: 'We will make a new portrait and send it to you.',
     },
     {
       id: 'gift-message',
