@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { BeforeAfter } from './components/BeforeAfter';
 import { BottomBar } from './components/BottomBar';
 import { FAQSection } from './components/FAQ';
@@ -17,11 +20,61 @@ import { Reviews } from './components/Reviews';
 import { Sizes } from './components/Sizes';
 import { MarginThread } from './components/ThreadMotif';
 import { ORDER_FORM } from './content';
+import { isDesktopPointer, prefersReducedMotion } from './utils/motion';
 import { INITIAL_ORDER_DATA, type OrderData } from './utils/order';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [orderData, setOrderData] = useState<OrderData>(INITIAL_ORDER_DATA);
   const [orderStep, setOrderStep] = useState<OrderStep>(1);
+
+  // Desktop-only Lenis smooth scrolling (native scrolling preserved on touch screens)
+  useEffect(() => {
+    if (!isDesktopPointer() || prefersReducedMotion()) return;
+
+    const lenis = new Lenis({
+      smoothWheel: true,
+      lerp: 0.1,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+    const raf = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(raf);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Soft fade-up for below-the-fold headings and cards (never affects Hero headline/buttons)
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const elements = gsap.utils.toArray<HTMLElement>('[data-reveal]');
+      elements.forEach((el) => {
+        gsap.from(el, {
+          y: 18,
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 90%',
+            once: true,
+          },
+        });
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   const updateOrderData = (patch: Partial<OrderData>) => {
     setOrderData((prev) => ({ ...prev, ...patch }));

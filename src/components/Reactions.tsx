@@ -1,6 +1,7 @@
 import { REACTIONS, SITE } from '../content';
 import { PlayIcon } from './Icons';
 import { ImageSlot } from './ImageSlot';
+import { ThreadUnderline } from './ThreadMotif';
 
 export function Reactions() {
   const featuredReel = REACTIONS.reels[0];
@@ -11,9 +12,15 @@ export function Reactions() {
       id={REACTIONS.id}
       className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-md md:gap-gutter-lg"
     >
-      <h2 className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance">
+      <h2
+        data-reveal
+        className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance"
+      >
         {REACTIONS.headlineStart}{' '}
-        <em className="italic font-normal">{REACTIONS.headlineAccent}</em>{' '}
+        <span className="relative inline-block">
+          <em className="italic font-normal">{REACTIONS.headlineAccent}</em>
+          <ThreadUnderline drawOnScroll />
+        </span>{' '}
         {REACTIONS.headlineEnd}
       </h2>
 
@@ -25,7 +32,7 @@ export function Reactions() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={featuredReel.label}
-          className="group relative w-full aspect-[4/5] lg:aspect-auto lg:h-full lg:col-span-6 rounded-card overflow-hidden bg-surface shadow-card-strong block"
+          className="card-lift group relative w-full aspect-[4/5] lg:aspect-auto lg:h-full lg:col-span-6 rounded-card overflow-hidden bg-surface shadow-card-strong block"
         >
           <ImageSlot
             file={featuredReel.image.file}
@@ -50,7 +57,7 @@ export function Reactions() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={reel.label}
-              className="group relative w-full aspect-[4/5] rounded-card overflow-hidden bg-surface shadow-card-tile block"
+              className="card-lift group relative w-full aspect-[4/5] rounded-card overflow-hidden bg-surface shadow-card-tile block"
             >
               <ImageSlot
                 file={reel.image.file}

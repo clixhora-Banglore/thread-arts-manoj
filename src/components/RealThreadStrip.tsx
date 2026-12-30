@@ -4,7 +4,10 @@ import { ImageSlot } from './ImageSlot';
 export function RealThreadStrip() {
   return (
     <section className="w-full max-w-[1200px] mx-auto px-page-margin">
-      <div className="max-w-[460px] lg:mx-auto bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-sm shadow-card flex items-center gap-gutter-md">
+      <div
+        data-reveal
+        className="card-lift max-w-[460px] lg:mx-auto bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-sm shadow-card flex items-center gap-gutter-md"
+      >
         <div className="w-24 h-16 rounded-md overflow-hidden shrink-0 bg-surface-warm">
           <ImageSlot
             file={REAL_THREAD_STRIP.image.file}

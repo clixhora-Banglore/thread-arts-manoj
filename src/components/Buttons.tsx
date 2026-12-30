@@ -24,7 +24,7 @@ export function PrimaryLinkButton({
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`inline-flex items-center justify-center gap-gutter-sm rounded-pill bg-gradient-to-r from-thread-purple to-thread-magenta text-on-gradient font-label shadow-cta-primary transition-opacity duration-state-change ease-state-change hover:opacity-95 ${sizeClass} ${className}`}
+      className={`btn-press inline-flex items-center justify-center gap-gutter-sm rounded-pill bg-gradient-to-r from-thread-purple to-thread-magenta text-on-gradient font-label shadow-cta-primary hover:opacity-95 ${sizeClass} ${className}`}
     >
       {children}
     </a>
@@ -41,7 +41,7 @@ export function SecondaryLinkButton({
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg rounded-pill bg-transparent border border-ink text-ink font-label text-label-button transition-colors duration-state-change ease-state-change hover:bg-surface-warm ${className}`}
+      className={`btn-press inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg rounded-pill bg-transparent border border-ink text-ink font-label text-label-button hover:bg-surface-warm ${className}`}
     >
       {children}
     </a>

@@ -1,5 +1,6 @@
 import { FAQ } from '../content';
 import { ChevronDownIcon } from './Icons';
+import { ThreadUnderline } from './ThreadMotif';
 
 export function FAQSection() {
   return (
@@ -7,9 +8,15 @@ export function FAQSection() {
       id={FAQ.id}
       className="w-full max-w-[820px] mx-auto px-page-margin flex flex-col gap-gutter-md md:gap-gutter-lg"
     >
-      <h2 className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance">
+      <h2
+        data-reveal
+        className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance"
+      >
         {FAQ.headlineStart}{' '}
-        <em className="italic font-normal">{FAQ.headlineAccent}</em>
+        <span className="relative inline-block">
+          <em className="italic font-normal">{FAQ.headlineAccent}</em>
+          <ThreadUnderline drawOnScroll />
+        </span>
       </h2>
 
       <div className="border-t border-dashed border-ink-subtle">

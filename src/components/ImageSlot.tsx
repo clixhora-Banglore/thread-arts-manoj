@@ -4,6 +4,10 @@ const AVAILABLE_FILES = new Set<string>(
   typeof __AVAILABLE_IMAGES__ !== 'undefined' ? __AVAILABLE_IMAGES__ : [],
 );
 
+export function hasLocalImage(file: string): boolean {
+  return AVAILABLE_FILES.has(file);
+}
+
 interface ImageSlotProps {
   file: string;
   alt: string;

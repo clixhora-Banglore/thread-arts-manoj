@@ -1,16 +1,26 @@
 import { MEET_MANOJ } from '../content';
 import { VerifiedIcon } from './Icons';
 import { ImageSlot } from './ImageSlot';
+import { ThreadUnderline } from './ThreadMotif';
 
 export function MeetManoj() {
   return (
     <section className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-md md:gap-gutter-lg">
-      <h2 className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance">
+      <h2
+        data-reveal
+        className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance"
+      >
         {MEET_MANOJ.headlineStart}{' '}
-        <em className="italic font-normal">{MEET_MANOJ.headlineAccent}</em>
+        <span className="relative inline-block">
+          <em className="italic font-normal">{MEET_MANOJ.headlineAccent}</em>
+          <ThreadUnderline drawOnScroll />
+        </span>
       </h2>
 
-      <article className="bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-md md:p-gutter-lg shadow-card grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
+      <article
+        data-reveal
+        className="card-lift bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-md md:p-gutter-lg shadow-card grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center"
+      >
         <div className="lg:col-span-5 w-full aspect-[4/3] rounded-md overflow-hidden bg-surface-warm">
           <ImageSlot
             file={MEET_MANOJ.image.file}

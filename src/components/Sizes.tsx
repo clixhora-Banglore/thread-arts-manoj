@@ -1,5 +1,6 @@
 import { SIZES } from '../content';
 import { SmallBowSvg } from './Icons';
+import { ThreadUnderline } from './ThreadMotif';
 
 interface SizesProps {
   selectedSize: string;
@@ -12,9 +13,15 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
       id={SIZES.id}
       className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-md md:gap-gutter-lg"
     >
-      <h2 className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance">
+      <h2
+        data-reveal
+        className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance"
+      >
         {SIZES.headlineStart}{' '}
-        <em className="italic font-normal">{SIZES.headlineAccent}</em>
+        <span className="relative inline-block">
+          <em className="italic font-normal">{SIZES.headlineAccent}</em>
+          <ThreadUnderline drawOnScroll />
+        </span>
       </h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg items-stretch">
@@ -28,7 +35,7 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectSize(option.name)}
-              className="relative rounded-card p-1 bg-gradient-to-r from-thread-purple to-thread-magenta shadow-featured text-left w-full h-full block"
+              className="btn-press card-lift relative rounded-card p-1 bg-gradient-to-r from-thread-purple to-thread-magenta shadow-featured text-left w-full h-full block"
             >
               {option.featured && (
                 <div
@@ -55,7 +62,7 @@ export function Sizes({ selectedSize, onSelectSize }: SizesProps) {
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectSize(option.name)}
-              className="bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-lg shadow-card flex flex-col gap-gutter-xs h-full text-left w-full hover:border-ink-muted transition-colors duration-state-change ease-state-change"
+              className="btn-press card-lift bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-lg shadow-card flex flex-col gap-gutter-xs h-full text-left w-full hover:border-ink-muted"
             >
               <div className="flex items-baseline justify-between gap-gutter-sm w-full">
                 <h3 className="font-headline text-headline-card text-ink">{option.name}</h3>
