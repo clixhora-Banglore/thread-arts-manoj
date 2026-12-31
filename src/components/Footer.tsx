@@ -37,11 +37,6 @@ export function Footer() {
           <p className="font-body text-[14px] text-ink-muted">
             {FOOTER.credit} · {year}
           </p>
-          {!SITE.isLive && (
-            <span className="inline-flex items-center px-3 py-0.5 rounded-pill border border-dashed border-ink-subtle bg-surface-warm/70 font-label text-[12px] font-semibold text-ink-muted">
-              {FOOTER.testVersionLabel}
-            </span>
-          )}
         </div>
       </div>
     </footer>
