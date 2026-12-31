@@ -8,14 +8,14 @@
  * - Strips all EXIF / GPS / hidden metadata automatically (Sharp omits metadata by default).
  * - Crops/resizes using `photos.config.json` (never modifies originals in `raw-photos/`).
  * - Warns if a source photo is smaller than the recommended size.
- * - When `hero-portrait` is added, also generates `src/data/heroThreadPattern.ts` from it.
+ * - When `hero-portrait` is processed, leaves `src/data/heroThreadPattern.ts` untouched (keeps the thread heart by default).
+ *   Run `npm run photos:hero-pattern` only if you want to regenerate the hero canvas pattern from the photo.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import convertHeic from 'heic-convert';
-import { generatePatternFromGrayscale } from './generate-hero-threads.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -62,29 +62,6 @@ async function decodeInputBuffer(srcPath, ext) {
     });
     return Buffer.from(jpegBuffer);
   }
-}
-
-async function generateHeroPatternFromImage(imagePath) {
-  const GRID = 128;
-  const { data } = await sharp(imagePath)
-    .resize(GRID, GRID, { fit: 'cover' })
-    .grayscale()
-    .normalise()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const target = new Float32Array(GRID * GRID);
-  for (let i = 0; i < GRID * GRID; i++) {
-    const luminance = data[i] / 255;
-    const dx = ((i % GRID) + 0.5) / GRID - 0.5;
-    const dy = (Math.floor(i / GRID) + 0.5) / GRID - 0.5;
-    if (dx * dx + dy * dy <= 0.48 * 0.48) {
-      target[i] = Math.pow(1 - luminance, 1.25);
-    }
-  }
-
-  const outPath = generatePatternFromGrayscale(target, GRID, 950);
-  console.log(`  ↳ Generated Hero thread pattern from hero-portrait.jpg -> ${path.relative(ROOT, outPath)}`);
 }
 
 async function main() {
@@ -159,7 +136,7 @@ async function main() {
       processed++;
 
       if (slot === 'hero-portrait') {
-        await generateHeroPatternFromImage(outPath);
+        console.log('  ↳ Kept existing hero thread pattern (run "npm run photos:hero-pattern" to regenerate from photo).');
       }
     } catch (err) {
       failures++;

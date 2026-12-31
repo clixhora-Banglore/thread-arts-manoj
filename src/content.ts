@@ -179,7 +179,7 @@ export const OCCASIONS = {
       chipLabel: 'Wedding Portrait',
       image: {
         file: 'occasion-wedding.jpg',
-        alt: 'Wedding couple photo or portrait',
+        alt: 'Flat round red wrapped gift parcel with a cream bow beside fresh marigold and jasmine garlands and a lit brass lamp on a wooden table',
         slotLabel: '[PHOTO: wedding portrait]',
       },
     },
@@ -217,7 +217,7 @@ export const PROCESS = {
       description: 'Share the picture that holds your story.',
       image: {
         file: 'process-1-photo.jpg',
-        alt: 'Clear customer photo ready to be turned into thread art',
+        alt: 'Smartphone lying face down beside two blank white photo prints and a cup of masala chai on a worn wooden table',
         slotLabel: '[PHOTO: sample customer photo]',
       },
     },
@@ -228,7 +228,7 @@ export const PROCESS = {
       badges: ['24 inch'],
       image: {
         file: 'process-2-confirm.jpg',
-        alt: 'Confirming portrait and date details beside a round white border',
+        alt: 'Smartphone with a blurred chat screen beside a coiled measuring tape and an open blank notebook with a brass pen on a wooden desk',
         slotLabel: '[PHOTO: confirming order details]',
       },
     },
@@ -249,7 +249,7 @@ export const PROCESS = {
       badges: ['Free delivery all over India'],
       image: {
         file: 'process-4-gift.jpg',
-        alt: 'Packed gift box tied with ribbon ready to be opened',
+        alt: 'Large flat round red wrapped gift parcel with a cream satin ribbon bow on a tiled Indian home doorstep with potted plants in morning sunlight',
         slotLabel: '[PHOTO: wrapped gift parcel]',
       },
     },

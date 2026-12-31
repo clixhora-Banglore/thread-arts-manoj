@@ -12,13 +12,13 @@ Do not use AI-generated people or misleading AI close-ups. Confirm permission fr
 | 4 | `occasion-partner.jpg` | **REAL** | `Video-50482.mp4` @ `00:22.40` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Joyful couple hug; promo text cropped out. Source frame `720×900px`. |
 | 5 | `occasion-anniversary.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Brass taper candles, red roses, flat round red parcel. No people/text. |
 | 6 | `occasion-birthday.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Frosted cream birthday cake with two lit candles beside red round parcel. No people/text. |
-| 7 | `occasion-wedding.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `4:5` rounded portrait | `800 × 1000 px` | Generate in Gemini or replace with real wedding portrait/gift photo. |
+| 7 | `occasion-wedding.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`) | `4:5` rounded portrait | `800 × 1000 px` | Fresh orange marigold & white jasmine garlands with lit brass diya beside a flat round red parcel and cream bow on a wooden table. No people/text. |
 | 8 | `occasion-long-distance.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`, choice A) | `4:5` rounded portrait | `800 × 1000 px` | Dusk windowsill with red round parcel and blank wax-sealed cream envelope. No people/text. |
 | 9 | `occasion-memory.jpg` | **REAL** | `snapgram.io_c1ymoplz2bhd.mp4` @ `00:41.20` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Smiling woman hugging her portrait; zero banner. Source frame `720×900px`. |
-| 10 | `process-1-photo.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply real photo of prints/phone on table. |
-| 11 | `process-2-confirm.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply flat-lay with measuring tape/notebook. |
+| 10 | `process-1-photo.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`) | `16:9` rounded landscape | `960 × 540 px` | Logo-free smartphone face down beside two blank white photo prints and a cup of masala chai on a worn wooden table. No people/text. |
+| 11 | `process-2-confirm.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`) | `16:9` rounded landscape | `960 × 540 px` | Smartphone showing a heavily blurred chat screen beside a coiled measuring tape and open blank notebook with brass pen on a wooden desk. No people/readable text. |
 | 12 | `process-3-making.jpg` | **REAL** | `snapgram.io_7i68eq881yqy.mp4` @ `00:09.00` (`thread-closeup` choice C) | `16:9` rounded landscape | `960 × 540 px` | Temporary real close-up of woven portrait threads & top rim pins. Replace with making photo when Manoj sends one. |
-| 13 | `process-4-gift.jpg` | **EMPTY** | Pending (Nano Banana HTTP 503) | `16:9` rounded landscape | `960 × 540 px` | Generate in Gemini or supply wrapped parcel photo. |
+| 13 | `process-4-gift.jpg` | **AI** | Nano Banana (`gemini-nano-banana-3`) | `16:9` rounded landscape | `960 × 540 px` | Large flat round red wrapped gift parcel with cream satin ribbon bow on a tiled Indian home doorstep with potted plants in morning sunlight. No people/text. |
 | 14 | `thread-closeup.jpg` | **REAL** | `snapgram.io_u7i39paa3qws.mp4` @ `00:11.20` (choice A) | `3:2` rounded landscape | `900 × 600 px` | Real macro of steel pins, crossed black threads, and `@thread_arts_manoj` rim label. Source `720×480px`. |
 | 15 | `reel-1-crying-woman.jpg` | **REAL** | `snapgram.io_7i68eq881yqy.mp4` @ `00:09.40` (choice A) | `4:5` rounded portrait | `960 × 1200 px` | Woman covering face emotionally in daylight; promo text cropped out. Reel `Dg_yOl-stVq`. |
 | 16 | `reel-2-friends-park.jpg` | **REAL** | `Video-78378.mp4` @ `00:25.40` (choice A) | `4:5` rounded portrait | `800 × 1000 px` | Both friends holding full round portrait in park (minor glare streak on cover). Reel `DVsK6XWEZE9`. |
@@ -29,8 +29,8 @@ Do not use AI-generated people or misleading AI close-ups. Confirm permission fr
 
 ## Summary
 - **REAL:** 10 slots (`hero-portrait`, `occasion-partner`, `occasion-memory`, `process-3-making`, `thread-closeup`, `reel-1` through `reel-5`)
-- **AI:** 3 slots (`occasion-anniversary`, `occasion-birthday`, `occasion-long-distance` — zero people/text/artifacts)
-- **EMPTY:** 7 slots (`before-photo`, `after-thread`, `manoj-photo` waiting on Manoj; `occasion-wedding`, `process-1-photo`, `process-2-confirm`, `process-4-gift` pending Gemini due to HTTP 503)
+- **AI:** 7 slots (`occasion-anniversary`, `occasion-birthday`, `occasion-wedding`, `occasion-long-distance`, `process-1-photo`, `process-2-confirm`, `process-4-gift` — zero people/text/artifacts)
+- **EMPTY:** 3 slots (`before-photo`, `after-thread`, `manoj-photo` — hidden and waiting on Manoj)
 
 ## Notes
 - **Privacy:** Confirm permission from every person shown in REAL photos before launch.

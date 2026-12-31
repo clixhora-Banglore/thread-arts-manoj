@@ -29,7 +29,7 @@ Almost everything you will ever edit lives in one file: **`src/content.ts`**.
   - `false` (test version): adds `<meta name="robots" content="noindex, nofollow">` (while keeping `robots.txt` open so WhatsApp and Instagram can still read the link preview) and shows a small **"Test version"** label in the footer.
   - `true` (public launch): removes `noindex`, allows search engines, and hides the **"Test version"** label.
 - **Prices & sizes:** `SIZES.options` and `ORDER_FORM.step2.sizes`
-- **Minimum days needed for orders:** `ORDER_FORM.minimumDaysNeeded` (currently `7` — update once Manoj confirms)
+- **Minimum days needed for orders:** `ORDER_FORM.minimumDaysNeeded` (currently `1`, allowing tomorrow onwards while Manoj confirms each date on WhatsApp)
 - **Occasions, process steps, reels, reviews, Manoj's story, FAQs:** edit the matching blocks in `src/content.ts` and keep all formatting neat.
 
 Never invent prices, reviews, or delivery promises — replace `[BRACKET]` placeholders with real confirmed details only.
@@ -51,7 +51,21 @@ What this script does:
 - Removes location (GPS) and other hidden metadata from every output photo.
 - Crops and compresses each photo into **`public/images/<slot>.jpg`**.
 - Warns you if an original photo is smaller than the recommended size.
-- When **`hero-portrait`** is added, it also creates the matching pin-to-pin thread pattern in **`src/data/heroThreadPattern.ts`** automatically (so phones don't have to calculate it).
+- Keeps the default hero thread heart in **`src/data/heroThreadPattern.ts`** untouched.
+
+### Regenerating the hero thread pattern (optional)
+
+By default, the hero canvas weaves the **thread heart** and then fades into `public/images/hero-portrait.jpg`. If you later add a high-contrast straight-on portrait on a clean white background and want to regenerate the thread pattern from that photo, run:
+
+```bash
+npm run photos:hero-pattern
+```
+
+Always check that the generated pattern looks like the face. To switch back to the default thread heart at any time, run:
+
+```bash
+node scripts/generate-hero-threads.mjs
+```
 
 ### Adjusting crop position so faces aren't cut off
 

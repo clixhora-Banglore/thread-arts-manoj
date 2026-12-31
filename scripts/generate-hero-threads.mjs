@@ -1,10 +1,10 @@
 /**
  * Offline precomputation script for the Hero circular string-art pattern.
  * Run before launch (never on the visitor's phone):
- *   node scripts/generate-hero-threads.mjs
+ *   node scripts/generate-hero-threads.mjs               # generates the default 680-chord thread heart
+ *   npm run photos:hero-pattern                          # generates 950 chords from public/images/hero-portrait.jpg
  *
- * Also exports `generatePatternFromGrayscale` so `npm run photos` can generate
- * a portrait thread pattern automatically when `hero-portrait` is added.
+ * Also exports `generatePatternFromGrayscale` for reuse.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -113,21 +113,52 @@ function sampleHeartDarkness(px, py) {
   return Math.max(0, 0.32 * Math.exp(-eq * 4.5));
 }
 
-// Run heart generation only when executed directly from the CLI
+// Run directly from the CLI
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const GRID = 128;
-  const target = new Float32Array(GRID * GRID);
-  for (let gy = 0; gy < GRID; gy++) {
-    for (let gx = 0; gx < GRID; gx++) {
-      const px = ((gx + 0.5) / GRID) * SIZE;
-      const py = ((gy + 0.5) / GRID) * SIZE;
-      const dx = px - CX;
-      const dy = py - CY;
-      if (dx * dx + dy * dy <= R * R) {
-        target[gy * GRID + gx] = sampleHeartDarkness(px, py);
+  const fromPhoto = process.argv.includes('--from-photo');
+
+  if (fromPhoto) {
+    const heroPath = path.resolve(__dirname, '../public/images/hero-portrait.jpg');
+    if (!fs.existsSync(heroPath)) {
+      console.error(`Missing ${heroPath}. Add hero-portrait to raw-photos/ and run "npm run photos" first.`);
+      process.exit(1);
+    }
+
+    const { default: sharp } = await import('sharp');
+    const { data } = await sharp(heroPath)
+      .resize(GRID, GRID, { fit: 'cover' })
+      .grayscale()
+      .normalise()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const target = new Float32Array(GRID * GRID);
+    for (let i = 0; i < GRID * GRID; i++) {
+      const luminance = data[i] / 255;
+      const dx = ((i % GRID) + 0.5) / GRID - 0.5;
+      const dy = (Math.floor(i / GRID) + 0.5) / GRID - 0.5;
+      if (dx * dx + dy * dy <= 0.48 * 0.48) {
+        target[i] = Math.pow(1 - luminance, 1.25);
       }
     }
+
+    const outPath = generatePatternFromGrayscale(target, GRID, 950);
+    console.log(`Generated 950 thread chords from hero-portrait.jpg across ${PINS} pins -> ${outPath}`);
+  } else {
+    const target = new Float32Array(GRID * GRID);
+    for (let gy = 0; gy < GRID; gy++) {
+      for (let gx = 0; gx < GRID; gx++) {
+        const px = ((gx + 0.5) / GRID) * SIZE;
+        const py = ((gy + 0.5) / GRID) * SIZE;
+        const dx = px - CX;
+        const dy = py - CY;
+        if (dx * dx + dy * dy <= R * R) {
+          target[gy * GRID + gx] = sampleHeartDarkness(px, py);
+        }
+      }
+    }
+    const outPath = generatePatternFromGrayscale(target, GRID, 680);
+    console.log(`Generated 680 thread heart chords across ${PINS} pins -> ${outPath}`);
   }
-  const outPath = generatePatternFromGrayscale(target, GRID, 680);
-  console.log(`Generated 680 thread heart chords across ${PINS} pins -> ${outPath}`);
 }

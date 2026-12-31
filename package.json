@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "photos": "node scripts/process-photos.mjs",
+    "photos:hero-pattern": "node scripts/generate-hero-threads.mjs --from-photo",
     "check:launch": "node scripts/check-launch.mjs"
   },
   "dependencies": {
