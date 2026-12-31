@@ -163,7 +163,7 @@ export const OCCASIONS = {
       chipLabel: 'Anniversary',
       image: {
         file: 'occasion-anniversary.jpg',
-        alt: 'Flat round red wrapped gift parcel beside brass taper candles and red roses on a wooden dinner table',
+        alt: 'Smiling couple outdoors beneath pink bougainvillea flowers holding a large circular black thread portrait gift',
         slotLabel: '[PHOTO: anniversary couple]',
       },
     },
@@ -173,7 +173,7 @@ export const OCCASIONS = {
       chipLabel: 'Birthday',
       image: {
         file: 'occasion-birthday.jpg',
-        alt: 'Frosted cream birthday cake with two lit candles beside a flat round red wrapped gift parcel',
+        alt: 'Hand holding a large flat round red wrapped gift parcel upright above a half-cut chocolate birthday cake on a steel plate with balloons nearby',
         slotLabel: '[PHOTO: birthday gift]',
       },
     },
@@ -183,7 +183,7 @@ export const OCCASIONS = {
       chipLabel: 'Wedding Portrait',
       image: {
         file: 'occasion-wedding.jpg',
-        alt: 'Flat round red wrapped gift parcel with a cream bow beside fresh marigold and jasmine garlands and a lit brass lamp on a wooden table',
+        alt: 'Mehndi-adorned hands holding a large flat round red wrapped gift parcel on a silk saree lap beside fresh orange marigold flowers',
         slotLabel: '[PHOTO: wedding portrait]',
       },
     },
@@ -193,7 +193,7 @@ export const OCCASIONS = {
       chipLabel: 'Long-Distance Love',
       image: {
         file: 'occasion-long-distance.jpg',
-        alt: 'Flat round red wrapped gift parcel beside a blank wax-sealed cream envelope on a wooden windowsill at dusk',
+        alt: 'Hand reaching in to pick up a large flat round red wrapped gift parcel leaning inside a home entrance beside slippers and a doormat',
         slotLabel: '[PHOTO: long-distance love]',
       },
     },

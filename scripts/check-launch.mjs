@@ -222,7 +222,9 @@ contentLines.forEach((line, idx) => {
   }
 });
 
-issues.unconfirmed.push('Permission from people in photos (confirm written/DM permission for every person shown before launch)');
+issues.unconfirmed.push(
+  'Permission from people in photos — confirm written/DM permission before launch for every real person shown, including: hero portrait, partner hug (Video-50482), anniversary couple (snapgram.io_80xvrdthzmv6 @ 00:14.7), memory hug (snapgram.io_c1ymoplz2bhd), reel-1 (Dg_yOl-stVq), reel-2 friends (DVsK6XWEZE9), reel-3 unwrap (Dhe05xXMkOw), and reel-5 box recipient (DUcnsy9EQma)',
+);
 
 const totalIssues =
   issues.placeholders.length +

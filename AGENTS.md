@@ -27,8 +27,10 @@ in this file and the "Fixes to the Stitch design" list in `MASTER_PROMPT.md`.
 - Never invent prices, reviews, ratings, order counts, delivery times or claims.
 
 ## Images
-- Do not use AI-generated people. Use labelled slots with fixed aspect ratios,
-  for example `[PHOTO: couple opening parcel]`.
+- Do not use AI-generated people/faces. AI images may show hands and forearms,
+  never faces, and must never be presented as customer photos or reviews. Use
+  labelled slots with fixed aspect ratios, for example
+  `[PHOTO: couple opening parcel]`.
 - Real images load from `public/images/`. Replacing a file must not need a code
   change.
 - Every image needs alt text. Lazy-load everything below the hero.
