@@ -26,7 +26,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="relative z-30 w-full max-w-[1200px] mx-auto px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <header className="relative z-30 w-full max-w-[1200px] mx-auto px-page-margin py-1.5 lg:pt-gutter-lg lg:pb-gutter-md flex items-center justify-between gap-gutter-md">
         <a
           href="#top"
           className="inline-flex items-center shrink-0 min-h-[44px]"
@@ -34,7 +34,7 @@ export function Navbar() {
           <img
             src="/images/logo.png"
             alt={`${SITE.brandScript} ${SITE.brandSub}`}
-            className="h-11 sm:h-12 w-auto object-contain"
+            className="h-10 sm:h-11 lg:h-12 w-auto object-contain"
           />
         </a>
 

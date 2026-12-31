@@ -107,12 +107,16 @@ export const HERO = {
   secondaryHref: '#reactions',
   sizesLink: 'See prices ↓',
   sizesHref: '#sizes',
-  replayLabel: 'Watch again',
-  image: {
-    file: 'hero-portrait-fit.jpg',
-    alt: 'Finished circular black thread portrait filling a round white border',
-    slotLabel: 'Circular thread portrait',
-  } satisfies ImageAsset,
+  video: {
+    src: '/videos/hero-video.mp4',
+    poster: '/videos/hero-video-poster.jpg',
+    ariaLabel:
+      'Short silent video showing a handmade circular black thread portrait revealing the woman’s eyes and smile',
+    posterAlt:
+      'Close-up of a finished handmade circular black thread portrait showing the woman’s eyes and smile',
+    playAria: 'Play hero video',
+    pauseAria: 'Pause hero video',
+  },
 } as const;
 
 export const MARQUEE = {
@@ -242,7 +246,7 @@ export const PROCESS = {
       description: 'Your memory, recreated thread by thread.',
       image: {
         file: 'process-3-making.jpg',
-        alt: 'Close-up of fine black thread woven between rim pins forming a portrait face',
+        alt: 'Close-up of a hand winding black thread around numbered metal pins on a circular portrait board outdoors',
         slotLabel: '[PHOTO: Manoj making thread art]',
       },
     },

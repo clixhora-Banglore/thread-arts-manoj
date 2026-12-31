@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 interface LinkButtonProps {
+  id?: string;
   href: string;
   children: ReactNode;
   external?: boolean;
@@ -9,6 +10,7 @@ interface LinkButtonProps {
 }
 
 export function PrimaryLinkButton({
+  id,
   href,
   children,
   external = false,
@@ -22,6 +24,7 @@ export function PrimaryLinkButton({
 
   return (
     <a
+      id={id}
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={`btn-press inline-flex items-center justify-center gap-gutter-sm rounded-pill bg-gradient-to-r from-thread-purple to-thread-magenta text-on-gradient font-label shadow-cta-primary hover:opacity-95 ${sizeClass} ${className}`}

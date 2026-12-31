@@ -93,7 +93,15 @@ async function main() {
   let warnings = 0;
   let failures = 0;
 
+  const onlyIdx = process.argv.indexOf('--only');
+  const onlySlot = onlyIdx >= 0 ? process.argv[onlyIdx + 1] : null;
+  if (onlySlot && !config[onlySlot]) {
+    console.error(`Unknown slot "${onlySlot}". Use an exact slot name from photos.config.json.`);
+    process.exit(1);
+  }
+
   for (const [slot, spec] of Object.entries(config)) {
+    if (onlySlot && slot !== onlySlot) continue;
     const file = findRawFile(slot, files);
     if (!file) continue;
 
