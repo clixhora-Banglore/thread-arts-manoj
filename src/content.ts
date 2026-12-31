@@ -101,11 +101,13 @@ export const HERO = {
   headlineStart: 'Every picture holds a',
   headlineAccent: 'story.',
   body: "Send us a photo you love. Manoj recreates it by hand, one thread at a time. Not just art, it's an emotion.",
+  mobileBody: 'Your photo, recreated by hand, one thread at a time.',
   primaryCta: 'Order on WhatsApp',
   secondaryCta: 'Watch Reactions',
   secondaryHref: '#reactions',
   sizesLink: 'See prices ↓',
   sizesHref: '#sizes',
+  replayLabel: 'Watch again',
   image: {
     file: 'hero-portrait-fit.jpg',
     alt: 'Finished circular black thread portrait filling a round white border',
