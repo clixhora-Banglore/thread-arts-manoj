@@ -107,9 +107,9 @@ export const HERO = {
   sizesLink: 'See prices ↓',
   sizesHref: '#sizes',
   image: {
-    file: 'hero-portrait.jpg',
-    alt: 'Finished circular black thread portrait resting outdoors on green grass with a round white border',
-    slotLabel: '[PHOTO: circular thread portrait]',
+    file: 'hero-portrait-fit.jpg',
+    alt: 'Finished circular black thread portrait filling a round white border',
+    slotLabel: 'Circular thread portrait',
   } satisfies ImageAsset,
 } as const;
 

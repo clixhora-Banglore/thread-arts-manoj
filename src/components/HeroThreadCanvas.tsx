@@ -1,14 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { HERO_THREAD_PINS, HERO_THREAD_SEQUENCE } from '../data/heroThreadPattern';
+import { HERO_PIN_COUNT, HERO_THREAD_ORDER } from '../data/heroPortraitThreads';
 import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
 
 interface HeroThreadCanvasProps {
-  /** When true, fades canvas out after threads finish to reveal public/images/hero-portrait.jpg. */
+  /** When true, holds finished drawing for 1.5s then fades out slowly to reveal hero-portrait-fit.jpg. */
   hasRealPortrait: boolean;
 }
 
-const DRAW_DURATION_MS = 3000;
-const TOTAL_SEGMENTS = HERO_THREAD_SEQUENCE.length - 1;
+const TOTAL_SEGMENTS = HERO_THREAD_ORDER.length - 1;
+const INTRO_DURATION_MS = 1000; // First 100 threads draw slowly so the viewer watches them stretch across the circle
+const INTRO_THREADS = Math.min(100, TOTAL_SEGMENTS);
+const DRAW_DURATION_MS = 5000; // All 3000 threads finish in ~5 seconds
+const HOLD_BEFORE_FADE_MS = 1500;
+const REFERENCE_SIZE = 830;
+
+function targetSegmentsForElapsed(elapsedMs: number): number {
+  if (elapsedMs <= 0) return 0;
+  if (elapsedMs >= DRAW_DURATION_MS) return TOTAL_SEGMENTS;
+  if (elapsedMs <= INTRO_DURATION_MS) {
+    const t = elapsedMs / INTRO_DURATION_MS;
+    return Math.round(INTRO_THREADS * t * t);
+  }
+  const t = (elapsedMs - INTRO_DURATION_MS) / (DRAW_DURATION_MS - INTRO_DURATION_MS);
+  const eased = Math.pow(t, 1.25);
+  return Math.round(INTRO_THREADS + (TOTAL_SEGMENTS - INTRO_THREADS) * eased);
+}
 
 export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,7 +58,7 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
     let isVisible = true;
     let lastTimestamp = 0;
     let elapsed = 0;
-    let fadeTimeout = 0;
+    let holdTimeout = 0;
     let disposed = false;
 
     const setupSize = () => {
@@ -53,16 +69,17 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       canvas.height = size * dpr;
       width = size;
       height = size;
-      radius = size * 0.46;
       cx = size / 2;
       cy = size / 2;
+      radius = size / 2 - Math.max(0.5, size / REFERENCE_SIZE);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      pins = Array.from({ length: HERO_THREAD_PINS }, (_, i) => {
-        const angle = (i / HERO_THREAD_PINS) * Math.PI * 2 - Math.PI / 2;
+      // Pin 0 is at the top and pins go clockwise (matches scripts/generate-hero-portrait-threads.mjs).
+      pins = Array.from({ length: HERO_PIN_COUNT }, (_, i) => {
+        const angle = (2 * Math.PI * i) / HERO_PIN_COUNT;
         return {
-          x: cx + Math.cos(angle) * radius,
-          y: cy + Math.sin(angle) * radius,
+          x: cx + Math.sin(angle) * radius,
+          y: cy - Math.cos(angle) * radius,
         };
       });
     };
@@ -73,25 +90,19 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       ctx.beginPath();
       ctx.arc(cx, cy, width / 2, 0, Math.PI * 2);
       ctx.fill();
-
-      // Subtle rim pins around the circle
-      ctx.fillStyle = 'rgba(17, 17, 17, 0.35)';
-      for (let i = 0; i < pins.length; i++) {
-        ctx.beginPath();
-        ctx.arc(pins[i].x, pins[i].y, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
     };
 
-    // Draws ONLY the new segments [from, to) — never re-draws previous threads
+    // Draws ONLY the new segments [from, to) — never re-draws previous threads.
     const drawSegmentRange = (from: number, to: number) => {
       if (to <= from) return;
-      ctx.strokeStyle = 'rgba(17, 17, 17, 0.22)';
-      ctx.lineWidth = Math.max(0.45, width * 0.0017);
+      const scale = width / REFERENCE_SIZE;
+      const opacity = width < 380 ? 0.21 : 0.24;
+      ctx.strokeStyle = `rgba(17, 17, 17, ${opacity})`;
+      ctx.lineWidth = Math.max(0.32, 0.9 * scale);
       ctx.beginPath();
       for (let s = from; s < to; s++) {
-        const a = pins[HERO_THREAD_SEQUENCE[s]];
-        const b = pins[HERO_THREAD_SEQUENCE[s + 1]];
+        const a = pins[HERO_THREAD_ORDER[s]];
+        const b = pins[HERO_THREAD_ORDER[s + 1]];
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
       }
@@ -112,23 +123,20 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       lastTimestamp = timestamp;
       elapsed += delta;
 
-      const progress = Math.min(elapsed / DRAW_DURATION_MS, 1);
-      const eased = 1 - Math.pow(1 - progress, 2.2);
-      const targetDrawn = Math.round(eased * TOTAL_SEGMENTS);
-
+      const targetDrawn = targetSegmentsForElapsed(elapsed);
       if (targetDrawn > drawn) {
         drawSegmentRange(drawn, targetDrawn);
         drawn = targetDrawn;
       }
 
-      if (progress < 1) {
+      if (drawn < TOTAL_SEGMENTS) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = 0;
         if (hasRealPortrait) {
-          fadeTimeout = window.setTimeout(() => {
+          holdTimeout = window.setTimeout(() => {
             if (!disposed) setFadedOut(true);
-          }, 250);
+          }, HOLD_BEFORE_FADE_MS);
         }
       }
     };
@@ -150,7 +158,7 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       drawSegmentRange(0, currentDrawn);
     };
 
-    // Start drawing only after page load and browser idle so startup never blocks paint
+    // Start drawing only after page load and browser idle so startup never blocks paint.
     const cancelIdle = runWhenIdle(() => {
       if (disposed) return;
       setupSize();
@@ -190,14 +198,14 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       observer?.disconnect();
       if (resizeAttached) window.removeEventListener('resize', onResize);
       if (rafId) window.cancelAnimationFrame(rafId);
-      if (fadeTimeout) window.clearTimeout(fadeTimeout);
+      if (holdTimeout) window.clearTimeout(holdTimeout);
     };
   }, [hasRealPortrait]);
 
   return (
     <div
       ref={containerRef}
-      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden transition-opacity duration-700 ease-out pointer-events-none ${
+      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden bg-surface transition-opacity duration-[1200ms] ease-in-out pointer-events-none ${
         fadedOut ? 'opacity-0' : 'opacity-100'
       }`}
       aria-hidden={fadedOut}
@@ -205,7 +213,7 @@ export function HeroThreadCanvas({ hasRealPortrait }: HeroThreadCanvasProps) {
       <canvas
         ref={canvasRef}
         className="w-full h-full block rounded-full"
-        aria-label="Circular black thread art heart weaving between pins"
+        aria-label="Circular black thread portrait weaving between 288 pins"
         role="img"
       />
     </div>

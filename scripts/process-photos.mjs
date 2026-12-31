@@ -8,8 +8,8 @@
  * - Strips all EXIF / GPS / hidden metadata automatically (Sharp omits metadata by default).
  * - Crops/resizes using `photos.config.json` (never modifies originals in `raw-photos/`).
  * - Warns if a source photo is smaller than the recommended size.
- * - When `hero-portrait` is processed, leaves `src/data/heroThreadPattern.ts` untouched (keeps the thread heart by default).
- *   Run `npm run photos:hero-pattern` only if you want to regenerate the hero canvas pattern from the photo.
+ * - Leaves `src/data/heroPortraitThreads.ts` and `public/images/hero-portrait-fit.jpg` untouched.
+ *   Use `node scripts/generate-hero-portrait-threads.mjs [photo]` only if you intentionally replace the hero portrait.
  */
 import fs from 'node:fs';
 import path from 'node:path';
