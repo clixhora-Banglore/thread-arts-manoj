@@ -64,13 +64,15 @@ export const SITE = {
   // Set to true only for public launch (removes noindex tag and hides "Test version" label)
   isLive: false,
   // Replace with final live domain before public launch (used for Open Graph share tags)
-  siteUrl: 'https://[YOUR-WEBSITE-URL]',
+  siteUrl: 'https://thread-arts-manoj.vercel.app',
   brandScript: 'Thread Arts',
   brandSub: 'MANOJ',
   handle: '@thread_arts_manoj',
   tagline: 'Every picture holds a story.',
   handmadeLabel: 'Handmade by Manoj',
   whatsappUrl: 'https://wa.me/918749041522',
+  whatsappOrderUrl:
+    "https://wa.me/918749041522?text=Hi%20Manoj!%20I'd%20like%20to%20order%20a%20handmade%20thread%20portrait.",
   instagramUrl: 'https://www.instagram.com/thread_arts_manoj/',
 } as const;
 
@@ -424,7 +426,7 @@ export const ORDER_FORM = {
   step1: {
     label: 'Step 1 of 3',
     heading: 'Your photo',
-    slotLabel: '[PHOTO: uploaded portrait preview]',
+    slotLabel: 'Your photo will appear here',
     uploadButton: 'Choose your photo',
     changeButton: 'Change photo',
     removeButton: 'Remove photo',
@@ -593,7 +595,7 @@ export const FOOTER = {
   testVersionLabel: 'Test version',
   links: [
     { label: 'Instagram', href: SITE.instagramUrl, external: true },
-    { label: 'WhatsApp', href: SITE.whatsappUrl, external: true },
+    { label: 'WhatsApp', href: SITE.whatsappOrderUrl, external: true },
     { label: 'FAQ', href: '#faq', external: false },
     { label: 'Order', href: '#order', external: false },
   ],

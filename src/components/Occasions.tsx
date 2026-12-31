@@ -23,7 +23,7 @@ export function Occasions({ onSelectOccasion }: OccasionsProps) {
       </div>
 
       {/* Horizontal swipeable row on mobile/tablet (pl-6 aligns with heading), 3-column grid on desktop */}
-      <div className="w-full max-w-[1200px] mx-auto flex lg:grid lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg overflow-x-auto lg:overflow-visible no-scrollbar pl-6 pr-6 snap-x snap-mandatory lg:snap-none pb-2">
+      <div className="w-full max-w-[1200px] mx-auto flex lg:grid lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg overflow-x-auto lg:overflow-visible no-scrollbar pl-6 pr-6 scroll-px-6 snap-x snap-mandatory lg:snap-none pb-2">
         {OCCASIONS.items.map((item) => (
           <article
             key={item.id}

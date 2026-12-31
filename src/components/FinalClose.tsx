@@ -155,7 +155,7 @@ export function FinalClose() {
         <p className="font-body text-body-lg text-on-ink/80">{FINAL_CLOSE.body}</p>
 
         <div className="flex flex-col sm:flex-row gap-gutter-sm sm:gap-gutter-md w-full sm:w-auto pt-gutter-xs">
-          <PrimaryLinkButton href={SITE.whatsappUrl} external className="w-full sm:w-auto sm:px-8">
+          <PrimaryLinkButton href={SITE.whatsappOrderUrl} external className="w-full sm:w-auto sm:px-8">
             {FINAL_CLOSE.primaryCta}
           </PrimaryLinkButton>
           <a

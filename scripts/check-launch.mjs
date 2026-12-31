@@ -2,10 +2,10 @@
  * Launch readiness check:
  *   npm run check:launch
  *
- * Lists every [BRACKET] placeholder, missing photo, and unconfirmed setting
- * with exact file paths and line numbers. Hidden sections are listed as
- * "waiting" rather than errors. Exits with code 1 if anything required is
- * still missing.
+ * Lists every [BRACKET] placeholder (in src/, components, index.html, AND built dist/),
+ * missing photo, and unconfirmed setting with exact file paths and line numbers.
+ * Hidden sections are listed as "waiting" rather than errors. Exits with code 1
+ * if anything required is still missing.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(ROOT, 'src');
+const DIST_DIR = path.join(ROOT, 'dist');
 const IMAGES_DIR = path.join(ROOT, 'public', 'images');
 const CONFIG_PATH = path.join(ROOT, 'photos.config.json');
 
@@ -26,11 +27,25 @@ const showBeforeAfter = /\bshowBeforeAfter\s*:\s*true\b/.test(contentSource);
 const showReviews = /\bshowReviews\s*:\s*true\b/.test(contentSource);
 const showManojPhoto = /\bshowManojPhoto\s*:\s*true\b/.test(contentSource);
 
+const existingImages = fs.existsSync(IMAGES_DIR)
+  ? new Set(fs.readdirSync(IMAGES_DIR))
+  : new Set();
+
+function slotHasImage(slot) {
+  return (
+    existingImages.has(`${slot}.jpg`) ||
+    existingImages.has(`${slot}.jpeg`) ||
+    existingImages.has(`${slot}.png`) ||
+    existingImages.has(`${slot}.webp`)
+  );
+}
+
 const issues = {
   placeholders: [],
   missingPhotos: [],
   unconfirmed: [],
 };
+const builtWarnings = [];
 
 const waiting = [];
 const hiddenSlots = new Set();
@@ -54,32 +69,58 @@ const reviewsEnd = reviewsStart >= 0
   ? contentLines.findIndex((l, i) => i > reviewsStart && l.startsWith('export const '))
   : -1;
 
-function isHiddenContentLine(rel, lineNum) {
-  if (rel !== 'src/content.ts') return false;
-  if (!showReviews && reviewsStart >= 0) {
-    const end = reviewsEnd >= 0 ? reviewsEnd : contentLines.length;
-    if (lineNum >= reviewsStart + 1 && lineNum <= end) return true;
+// Find slot fallback labels whose real images already exist (never rendered on the live page)
+const fulfilledSlotLabels = new Set();
+const photoConfig = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+for (const slot of Object.keys(photoConfig)) {
+  if (slot.startsWith('_')) continue;
+  if (slotHasImage(slot)) {
+    const fileRe = new RegExp(`file:\\s*['"]${slot}\\.(?:jpe?g|png|webp)['"][\\s\\S]{0,260}?slotLabel:\\s*['"]([^'"]+)['"]`, 'm');
+    const m = contentSource.match(fileRe);
+    if (m) fulfilledSlotLabels.add(m[1]);
   }
-  if (!showManojPhoto && contentLines[lineNum - 1]?.includes('[REAL PHOTO OF MANOJ]')) {
-    return true;
+}
+
+function isIgnoredHiddenOrFulfilledLine(rel, lineNum, token) {
+  if (token === '[REAL PHOTO OF MANOJ]' && !showManojPhoto) return true;
+  if (fulfilledSlotLabels.has(token)) return true;
+  if (rel === 'src/content.ts') {
+    if (!showReviews && reviewsStart >= 0) {
+      const end = reviewsEnd >= 0 ? reviewsEnd : contentLines.length;
+      if (lineNum >= reviewsStart + 1 && lineNum <= end) return true;
+    }
+    if (!showBeforeAfter && (token === '[PHOTO: original photo]' || token === '[PHOTO: matching thread art]')) {
+      return true;
+    }
+    // Unused legacy slotLabel helpers inside OrderForm step2/step3 (OrderForm uses noPhotoLabel / summaryNoPhoto)
+    if (token === '[PHOTO: thread preview]' || token === '[PHOTO: preview]') {
+      return true;
+    }
   }
   return false;
 }
 
-// 1. Scan src/ and index.html for [BRACKET] placeholders (ignore Tailwind arbitrary classes like [44px], [4/5], etc.)
-function scanFileForPlaceholders(filePath) {
+// Matches [UPPERCASE...], [PHOTO: lowercase details], etc., while ignoring Tailwind arbitrary values & array indices.
+const BRACKET_RE = /\[([A-Z][A-Z0-9\s'’\-]{1,40}(?::\s*[A-Za-z0-9\s'’\-]{1,50})?)\]/g;
+
+function scanFileForPlaceholders(filePath, isComponentOrPage = true) {
   const rel = path.relative(ROOT, filePath).replaceAll('\\', '/');
   const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
 
-  const bracketRe = /\[([A-Z][A-Z0-9\s'’\-]{1,40})\]/g;
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
-    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
-    if (isHiddenContentLine(rel, idx + 1)) return;
+    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) return;
     let match;
-    while ((match = bracketRe.exec(line)) !== null) {
+    BRACKET_RE.lastIndex = 0;
+    while ((match = BRACKET_RE.exec(line)) !== null) {
       const token = match[0];
-      issues.placeholders.push(`${rel}:${idx + 1}  ${token}`);
+      // Ignore single-word JS/TS TypeScript constructs like [HTMLInputElement] or CSS class names like [0px]
+      if (/^\[(?:HTML|SVG|CSS|DOM|OK|NO|YES|GET|POST|PUT|DEL|HEAD|OPTIONS|UTF)/.test(token)) continue;
+      if (isIgnoredHiddenOrFulfilledLine(rel, idx + 1, token)) continue;
+      // Ignore unused hidden-section strings in compiled JS bundle separately below
+      if (isComponentOrPage) {
+        issues.placeholders.push(`${rel}:${idx + 1}  ${token}`);
+      }
     }
   });
 }
@@ -95,37 +136,71 @@ function walk(dir) {
   }
 }
 
+// 1. Scan ALL source files (content.ts, every component, utils, index.html)
 walk(SRC_DIR);
 scanFileForPlaceholders(path.join(ROOT, 'index.html'));
 
-// 2. Check all required images from photos.config.json exist in public/images/
-const photoConfig = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
-const existingImages = fs.existsSync(IMAGES_DIR)
-  ? new Set(fs.readdirSync(IMAGES_DIR))
-  : new Set();
+// 2. Scan the built page (dist/index.html + dist/assets/*.js) for any leaked [BRACKET] strings
+let builtChecked = false;
+if (fs.existsSync(DIST_DIR)) {
+  builtChecked = true;
+  const distHtml = path.join(DIST_DIR, 'index.html');
+  if (fs.existsSync(distHtml)) {
+    const html = fs.readFileSync(distHtml, 'utf8');
+    let m;
+    BRACKET_RE.lastIndex = 0;
+    while ((m = BRACKET_RE.exec(html)) !== null) {
+      if (!isIgnoredHiddenOrFulfilledLine('dist/index.html', 0, m[0])) {
+        issues.placeholders.push(`dist/index.html  ${m[0]}`);
+      }
+    }
+  }
+  const assetsDir = path.join(DIST_DIR, 'assets');
+  if (fs.existsSync(assetsDir)) {
+    const seen = new Set();
+    for (const file of fs.readdirSync(assetsDir)) {
+      if (!file.endsWith('.js')) continue;
+      const js = fs.readFileSync(path.join(assetsDir, file), 'utf8');
+      // Only flag human-facing bracket tokens inside quoted strings containing spaces, colons, or >= 4 uppercase chars
+      const quotedBracketRe = /["'`][^"'`\n]{0,40}(\[(?:PHOTO:[^\]]+|[A-Z][A-Z0-9'’\-]+(?:\s+[A-Z0-9'’\-]+)+|[A-Z]{4,})\])[^"'`\n]{0,40}["'`]/g;
+      let m;
+      while ((m = quotedBracketRe.exec(js)) !== null) {
+        const token = m[1];
+        if (seen.has(token)) continue;
+        // Skip hidden-section strings and already-fulfilled fallback labels
+        if (
+          token === '[REAL CUSTOMER REVIEW]' ||
+          token === '[REAL PHOTO OF MANOJ]' ||
+          fulfilledSlotLabels.has(token) ||
+          token === '[PHOTO: original photo]' ||
+          token === '[PHOTO: matching thread art]' ||
+          token === '[PHOTO: thread preview]' ||
+          token === '[PHOTO: preview]' ||
+          token === '[ENTER]'
+        ) {
+          continue;
+        }
+        seen.add(token);
+        builtWarnings.push(`dist/assets/${file}  ${token}`);
+      }
+    }
+  }
+}
 
+// 3. Check all required images from photos.config.json exist in public/images/
 for (const slot of Object.keys(photoConfig)) {
   if (slot.startsWith('_')) continue;
-  const hasMatch =
-    existingImages.has(`${slot}.jpg`) ||
-    existingImages.has(`${slot}.jpeg`) ||
-    existingImages.has(`${slot}.png`) ||
-    existingImages.has(`${slot}.webp`);
-  if (!hasMatch) {
-    if (hiddenSlots.has(slot)) {
-      // Already listed cleanly under Waiting
-      continue;
-    }
+  if (!slotHasImage(slot)) {
+    if (hiddenSlots.has(slot)) continue;
     issues.missingPhotos.push(`public/images/${slot}.jpg (see IMAGES.md)`);
   }
 }
 
-// Check OG share image exists
 if (!fs.existsSync(path.join(ROOT, 'public', 'og-image.png'))) {
   issues.missingPhotos.push('public/og-image.png (1200x630 share image)');
 }
 
-// 3. Check unconfirmed settings in src/content.ts
+// 4. Check confirmed & unconfirmed settings in src/content.ts
 const confirmed = [
   'WhatsApp number confirmed: 8749041522',
   'One size (24 inch) portrait pricing confirmed: 1 Person ₹4,999 (was ₹8,000), Couple ₹6,499, 3+ Ask on WhatsApp',
@@ -147,11 +222,11 @@ contentLines.forEach((line, idx) => {
   }
 });
 
-// Always require explicit sign-off on photo permissions
 issues.unconfirmed.push('Permission from people in photos (confirm written/DM permission for every person shown before launch)');
 
 const totalIssues =
   issues.placeholders.length +
+  builtWarnings.length +
   issues.missingPhotos.length +
   issues.unconfirmed.length;
 
@@ -160,9 +235,13 @@ console.log('=== Launch Readiness Check ===\n');
 console.log(`Confirmed details (${confirmed.length}):`);
 confirmed.forEach((c) => console.log(`  ✓ ${c}`));
 
-console.log(`\n[BRACKET] placeholders (${issues.placeholders.length}):`);
+console.log(`\n[BRACKET] placeholders in src/ & components (${issues.placeholders.length}):`);
 if (issues.placeholders.length === 0) console.log('  ✓ None');
 else issues.placeholders.forEach((p) => console.log(`  - ${p}`));
+
+console.log(`\n[BRACKET] strings found in built dist/ (${builtChecked ? builtWarnings.length : 'skipped — run npm run build first'}):`);
+if (builtChecked && builtWarnings.length === 0) console.log('  ✓ None visible');
+else builtWarnings.forEach((p) => console.log(`  - ${p}`));
 
 console.log(`\nMissing photos (${issues.missingPhotos.length}):`);
 if (issues.missingPhotos.length === 0) console.log('  ✓ All active photos present');

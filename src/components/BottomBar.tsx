@@ -34,7 +34,7 @@ export function BottomBar() {
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory border-t border-dashed border-ink-subtle px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] grid grid-cols-3 gap-2"
     >
       <a
-        href={SITE.whatsappUrl}
+        href={SITE.whatsappOrderUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="min-h-[44px] px-2 inline-flex items-center justify-center gap-1.5 rounded-pill border border-ink bg-ivory text-ink font-label text-[13px] leading-none font-semibold whitespace-nowrap"

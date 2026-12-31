@@ -31,7 +31,7 @@ export function Hero() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-gutter-sm sm:gap-gutter-md pt-gutter-xs">
-          <PrimaryLinkButton href={SITE.whatsappUrl} external className="sm:flex-none sm:px-8">
+          <PrimaryLinkButton href={SITE.whatsappOrderUrl} external className="sm:flex-none sm:px-8">
             {HERO.primaryCta}
           </PrimaryLinkButton>
           <SecondaryLinkButton href={HERO.secondaryHref} className="sm:flex-none sm:px-8">
