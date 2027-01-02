@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { HERO, SITE } from '../content';
 import { prefersReducedMotion } from '../utils/motion';
+
+function supportsHoverDesktop(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    window.innerWidth >= 1024
+  );
+}
 import { PrimaryLinkButton } from './Buttons';
 import { ThreadUnderline } from './ThreadMotif';
 
@@ -32,8 +40,12 @@ function PauseVideoIcon({ className = '' }: { className?: string }) {
 }
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const leftFlankRef = useRef<HTMLDivElement>(null);
+  const rightFlankRef = useRef<HTMLDivElement>(null);
+  const [flanksEntered, setFlanksEntered] = useState(() => prefersReducedMotion());
 
   // With reduced motion or Data Saver on, keep the poster and do NOT download the video until tapped.
   const [shouldLoadVideo, setShouldLoadVideo] = useState(
@@ -46,6 +58,70 @@ export function Hero() {
   const [isControlFaded, setIsControlFaded] = useState(false);
   const userPausedRef = useRef(false);
   const inViewRef = useRef(true);
+
+  // Desktop-only flanking photos slide in once on mount (skipped under reduced motion)
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setFlanksEntered(true);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => {
+      setFlanksEntered(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  // Desktop-only subtle mouse parallax on flanking photos (transform only, zero React re-renders)
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !supportsHoverDesktop() || prefersReducedMotion()) return;
+
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.1;
+      curY += (targetY - curY) * 0.1;
+
+      if (leftFlankRef.current) {
+        leftFlankRef.current.style.transform = `translate3d(${(curX * -12).toFixed(2)}px, ${(curY * -9).toFixed(2)}px, 0)`;
+      }
+      if (rightFlankRef.current) {
+        rightFlankRef.current.style.transform = `translate3d(${(curX * 14).toFixed(2)}px, ${(curY * 10).toFixed(2)}px, 0)`;
+      }
+
+      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const onMove = (event: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      targetX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+      targetY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
+    section.addEventListener('mousemove', onMove);
+    section.addEventListener('mouseleave', onLeave);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      section.removeEventListener('mousemove', onMove);
+      section.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
 
   // Fade the small mobile pause button to 40% after 2 seconds of playback; restore immediately when paused
   useEffect(() => {
@@ -168,6 +244,7 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="w-full max-w-[1200px] mx-auto px-page-margin pt-1 pb-2 lg:pt-4 lg:pb-8 lg:min-h-[calc(100svh-84px)] grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-10 items-center"
     >
@@ -234,12 +311,61 @@ export function Hero() {
         </a>
       </div>
 
-      {/* Hero Video: centred 4:5 stitched card on phones/tablets; 9:16 rounded stitched card on desktop */}
-      <div className="order-1 lg:order-2 lg:col-span-6 mx-auto lg:mx-0 flex justify-center lg:justify-end w-full">
-        <div
-          ref={frameRef}
-          className="hero-video-frame relative p-[6px] bg-surface rounded-[20px] border border-dashed border-ink-subtle shadow-card-strong lg:w-auto lg:aspect-[9/16] lg:p-2 lg:rounded-[28px] lg:shadow-portrait shrink-0"
-        >
+      {/* Hero Video: centred 4:5 stitched card on phones/tablets (unchanged); desktop moves closer to centre with two real photos tilted behind it */}
+      <div className="order-1 lg:order-2 lg:col-span-6 mx-auto lg:mx-0 flex justify-center lg:justify-center w-full">
+        <div className="relative flex items-center justify-center lg:px-10 xl:px-14">
+          {/* Desktop-only left flanking real photo (-6 deg, tucked behind left edge) */}
+          <div
+            ref={leftFlankRef}
+            aria-hidden="true"
+            className="hidden lg:block absolute left-[-36px] xl:left-[-52px] top-[9%] z-0 w-[156px] xl:w-[190px] pointer-events-none"
+          >
+            <div
+              className={`bg-surface p-1.5 rounded-[16px] shadow-card-strong border border-ink-subtle/50 transition-[transform,opacity] duration-700 ease-out motion-reduce:transition-none ${
+                flanksEntered
+                  ? 'opacity-100 -rotate-[6deg] translate-x-0 translate-y-0'
+                  : 'opacity-0 -rotate-[10deg] -translate-x-8 translate-y-4'
+              }`}
+            >
+              <div className="aspect-[4/5] rounded-[11px] overflow-hidden bg-surface-warm">
+                <img
+                  src={HERO.flankingPhotos.left.src}
+                  alt=""
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop-only right flanking real photo (+5 deg, tucked behind right edge) */}
+          <div
+            ref={rightFlankRef}
+            aria-hidden="true"
+            className="hidden lg:block absolute right-[-30px] xl:right-[-44px] bottom-[9%] z-0 w-[148px] xl:w-[180px] pointer-events-none"
+          >
+            <div
+              className={`bg-surface p-1.5 rounded-[16px] shadow-card-strong border border-ink-subtle/50 transition-[transform,opacity] duration-700 delay-100 ease-out motion-reduce:transition-none ${
+                flanksEntered
+                  ? 'opacity-100 rotate-[5deg] translate-x-0 translate-y-0'
+                  : 'opacity-0 rotate-[9deg] translate-x-8 translate-y-4'
+              }`}
+            >
+              <div className="aspect-[4/5] rounded-[11px] overflow-hidden bg-surface-warm">
+                <img
+                  src={HERO.flankingPhotos.right.src}
+                  alt=""
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            ref={frameRef}
+            className="hero-video-frame relative z-10 p-[6px] bg-surface rounded-[20px] border border-dashed border-ink-subtle shadow-card-strong lg:w-auto lg:aspect-[9/16] lg:p-2 lg:rounded-[28px] lg:shadow-portrait shrink-0"
+          >
           <div className="relative w-full h-full overflow-hidden bg-surface-warm rounded-[14px] lg:rounded-[20px]">
             {/* High-priority poster always occupies the exact space first — zero layout shift, instant face */}
             <img
@@ -304,6 +430,7 @@ export function Hero() {
               </button>
             )}
           </div>
+        </div>
         </div>
       </div>
     </section>

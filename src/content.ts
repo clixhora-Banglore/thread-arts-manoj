@@ -28,6 +28,7 @@ export interface ReelItem {
   id: string;
   label: string;
   url: string;
+  video?: string;
   image: ImageAsset;
   featured?: boolean;
 }
@@ -116,6 +117,16 @@ export const HERO = {
       'Close-up of a finished handmade circular black thread portrait showing the woman’s eyes and smile',
     playAria: 'Play hero video',
     pauseAria: 'Pause hero video',
+  },
+  flankingPhotos: {
+    left: {
+      src: '/images/occasion-partner.jpg',
+      alt: 'Couple embracing happily after receiving a handmade thread portrait',
+    },
+    right: {
+      src: '/images/occasion-memory.jpg',
+      alt: 'Woman smiling warmly while hugging her finished circular thread portrait',
+    },
   },
 } as const;
 
@@ -268,6 +279,10 @@ export const REAL_THREAD_STRIP = {
   prefix: "Yes, it's",
   accent: 'real',
   suffix: 'thread.',
+  subtitle: 'Thousands of crossings. Made by hand.',
+  macroSrc: '/images/real-thread-macro.jpg',
+  macroAlt:
+    'Large close-up of thousands of real black threads stretched tightly across numbered metal pins forming a handmade portrait',
   image: {
     file: 'thread-closeup.jpg',
     alt: 'Real macro close-up of crossed black threads wound around steel pins with the thread_arts_manoj rim label',
@@ -286,6 +301,7 @@ export const REACTIONS = {
       id: 'crying-woman',
       label: 'Watch reaction reel: Woman overcome with emotion opening her gift',
       url: 'https://www.instagram.com/thread_arts_manoj/reel/Dg_yOl-stVq/',
+      video: '/videos/reactions/reel-1-crying-woman.mp4',
       featured: true,
       image: {
         file: 'reel-1-crying-woman.jpg',
@@ -297,6 +313,7 @@ export const REACTIONS = {
       id: 'friends-park',
       label: 'Watch reaction reel: Two friends holding a large portrait in a park',
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DVsK6XWEZE9/',
+      video: '/videos/reactions/reel-2-friends-park.mp4',
       image: {
         file: 'reel-2-friends-park.jpg',
         alt: 'Two friends smiling and holding a large circular black thread portrait outdoors in a park',
@@ -309,6 +326,7 @@ export const REACTIONS = {
       // Original couple parcel frame (DgO8WDdMwRN) is saved in photo-review/candidates/reel-3-couple-parcel_A.jpg awaiting permission.
       label: 'Watch reaction reel: Woman unwrapping a red gift parcel outdoors',
       url: 'https://www.instagram.com/thread_arts_manoj/reel/Dhe05xXMkOw/',
+      video: '/videos/reactions/reel-3-couple-parcel.mp4',
       image: {
         file: 'reel-3-couple-parcel.jpg',
         alt: 'Smiling woman peeling glossy red wrap off a flat thread portrait parcel outdoors',
@@ -319,6 +337,7 @@ export const REACTIONS = {
       id: 'cafe-table',
       label: 'Watch reaction reel: Portrait on a cafe table',
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DhZt9iBMHy-/',
+      video: '/videos/reactions/reel-4-cafe-table.mp4',
       image: {
         file: 'reel-4-cafe-table.jpg',
         alt: 'Finished circular black thread portrait standing upright on a cafe table in the evening',
@@ -329,6 +348,7 @@ export const REACTIONS = {
       id: 'handle-with-care',
       label: 'Watch reaction reel: Handle with care box',
       url: 'https://www.instagram.com/thread_arts_manoj/reel/DUcnsy9EQma/',
+      video: '/videos/reactions/reel-5-handle-with-care.mp4',
       image: {
         file: 'reel-5-handle-with-care.jpg',
         alt: 'Smiling man holding a cardboard shipping box handwritten Handle with care',
