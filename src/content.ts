@@ -21,7 +21,6 @@ export interface ProcessStep {
   title: string;
   description: string;
   badges?: string[];
-  image: ImageAsset;
 }
 
 export interface ReelItem {
@@ -34,9 +33,10 @@ export interface ReelItem {
 }
 
 export interface ReviewItem {
-  id: string;
-  quote: string;
-  author: string;
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
 }
 
 export interface SizeOption {
@@ -47,10 +47,18 @@ export interface SizeOption {
   priceValue: number | null;
   regularPrice?: string;
   included: string;
-  delivery?: string;
   payment?: string;
-  opensWhatsApp?: boolean;
-  whatsAppPrompt?: string;
+  advanceHighlight?: {
+    title: string;
+    subtitle: string;
+  };
+  image: {
+    src: string;
+    alt: string;
+    enabled: boolean;
+  };
+  buttonLabel: string;
+  whatsAppPrompt: string;
   featured?: boolean;
 }
 
@@ -80,7 +88,7 @@ export const SITE = {
 export const SECTIONS = {
   // Turn on each section once Manoj sends the real matching content/photos
   showBeforeAfter: false,
-  showReviews: false,
+  showReviews: true,
   showManojPhoto: false,
 } as const;
 
@@ -233,44 +241,22 @@ export const PROCESS = {
     {
       number: 1,
       title: 'Send your photo',
-      description: 'Share the picture that holds your story.',
-      image: {
-        file: 'process-1-photo.jpg',
-        alt: 'Smartphone lying face down beside two blank white photo prints and a cup of masala chai on a worn wooden table',
-        slotLabel: '[PHOTO: sample customer photo]',
-      },
+      description: 'Share the picture that holds your story on WhatsApp.',
     },
     {
       number: 2,
       title: 'We confirm the details',
-      description: 'Portrait and date, agreed with you first.',
-      badges: ['24 inch'],
-      image: {
-        file: 'process-2-confirm.jpg',
-        alt: 'Smartphone with a blurred chat screen beside a coiled measuring tape and an open blank notebook with a brass pen on a wooden desk',
-        slotLabel: '[PHOTO: confirming order details]',
-      },
+      description: '24 inch portrait and delivery date, agreed with you first.',
     },
     {
       number: 3,
       title: 'Manoj handcrafts it',
-      description: 'Your memory, recreated thread by thread.',
-      image: {
-        file: 'process-3-making.jpg',
-        alt: 'Close-up of a hand winding black thread around numbered metal pins on a circular portrait board outdoors',
-        slotLabel: '[PHOTO: Manoj making thread art]',
-      },
+      description: 'Your memory, recreated by hand, thread by thread.',
     },
     {
       number: 4,
       title: 'They open it. They feel it.',
-      description: 'Packed with care.',
-      badges: ['Free delivery all over India'],
-      image: {
-        file: 'process-4-gift.jpg',
-        alt: 'Large flat round red wrapped gift parcel with a cream satin ribbon bow on a tiled Indian home doorstep with potted plants in morning sunlight',
-        slotLabel: '[PHOTO: wrapped gift parcel]',
-      },
+      description: 'Gift-wrapped, packed with care and sent to their door.',
     },
   ] satisfies ProcessStep[],
 } as const;
@@ -362,23 +348,16 @@ export const REVIEWS = {
   id: 'reviews',
   headlineStart: 'Loved, gifted,',
   headlineAccent: 'remembered.',
-  items: [
-    {
-      id: 'rev-1',
-      quote: '"[REAL CUSTOMER REVIEW]"',
-      author: '[NAME] · [OCCASION]',
-    },
-    {
-      id: 'rev-2',
-      quote: '"[REAL CUSTOMER REVIEW]"',
-      author: '[NAME] · [OCCASION]',
-    },
-    {
-      id: 'rev-3',
-      quote: '"[REAL CUSTOMER REVIEW]"',
-      author: '[NAME] · [OCCASION]',
-    },
-  ] satisfies ReviewItem[],
+  jsonUrl: '/images/reviews/reviews.json',
+  pauseAria: 'Pause scrolling reviews',
+  resumeAria: 'Play scrolling reviews',
+  prevAria: 'Previous reviews',
+  nextAria: 'Next reviews',
+  closeAria: 'Close review image',
+  openImageAriaPrefix: 'View review photo',
+  lightboxPrevAria: 'Previous review photo',
+  lightboxNextAria: 'Next review photo',
+  emptyNote: 'Customer reviews are loading.',
 } as const;
 
 export const MEET_MANOJ = {
@@ -399,11 +378,13 @@ export const MEET_MANOJ = {
 
 export const SIZES = {
   id: 'sizes',
-  headlineStart: 'Choose your',
-  headlineAccent: 'portrait.',
+  headlineStart: 'Personalized String Art Portrait:',
+  headlineAccent: 'The Gift to Remember',
   sizeLabel: '24 inch',
   advanceAmount: 500,
   note: 'Pay ₹500 in advance to confirm your order. Pay the rest in cash on delivery. No payment is taken on this website.',
+  reviewsHint: 'See real reviews before you buy.',
+  reviewsLink: 'See customer reviews ↓',
   options: [
     {
       id: 'one-person',
@@ -413,8 +394,18 @@ export const SIZES = {
       priceValue: 4999,
       regularPrice: '₹8,000',
       included: 'Handmade thread art, gift wrap, premium card & greeting card',
-      delivery: 'Free home delivery all over India',
-      payment: '₹500 advance, rest on delivery',
+      advanceHighlight: {
+        title: '₹500 advance',
+        subtitle: 'Rest on delivery',
+      },
+      image: {
+        src: '/images/plans/plan-1-person.webp',
+        alt: 'Finished 24 inch circular handmade black thread portrait of one person',
+        enabled: false,
+      },
+      buttonLabel: 'Order on WhatsApp',
+      whatsAppPrompt:
+        "Hi Manoj! I'd like to order the 1 Person, 24 inch handmade thread portrait (₹4,999). I'll attach my photo here.",
     },
     {
       id: 'couple',
@@ -423,8 +414,18 @@ export const SIZES = {
       price: '₹6,499',
       priceValue: 6499,
       included: 'Handmade thread art, gift wrap, premium card & greeting card',
-      delivery: 'Free home delivery all over India',
-      payment: '₹500 advance, rest on delivery',
+      advanceHighlight: {
+        title: '₹500 advance',
+        subtitle: 'Rest on delivery',
+      },
+      image: {
+        src: '/images/plans/plan-couple.webp',
+        alt: 'Finished 24 inch circular handmade black thread portrait of a couple',
+        enabled: false,
+      },
+      buttonLabel: 'Order on WhatsApp',
+      whatsAppPrompt:
+        "Hi Manoj! I'd like to order the Couple, 24 inch handmade thread portrait (₹6,499). I'll attach my photo here.",
       featured: true,
     },
     {
@@ -434,8 +435,18 @@ export const SIZES = {
       price: 'Ask for price',
       priceValue: null,
       included: 'Message us on WhatsApp for a custom quote',
-      opensWhatsApp: true,
-      whatsAppPrompt: "Hi Manoj! I'd like to ask for the price of a 24 inch handmade thread portrait for 3 or more people.",
+      advanceHighlight: {
+        title: 'Custom quote',
+        subtitle: 'Message us on WhatsApp',
+      },
+      image: {
+        src: '/images/plans/plan-group.webp',
+        alt: 'Finished 24 inch circular handmade black thread portrait for 3 or more people',
+        enabled: false,
+      },
+      buttonLabel: 'Order on WhatsApp',
+      whatsAppPrompt:
+        "Hi Manoj! I'd like to ask for the price of a 24 inch handmade thread portrait for 3 or more people.",
     },
   ] satisfies SizeOption[],
 } as const;
@@ -444,37 +455,15 @@ export const ORDER_FORM = {
   id: 'order',
   headlineStart: 'Order your',
   headlineAccent: 'memory.',
-  // Tomorrow onwards; Manoj confirms exact date availability on WhatsApp
-  minimumDaysNeeded: 1,
-  previewNote: 'Preview only. Your final piece is made by hand.',
+  optionalIntro: 'Fill in what you like. You can tell us the rest on WhatsApp.',
+  photoOnWhatsAppNote: 'Send your photo on WhatsApp after placing your order.',
   priceNote: 'No payment is taken on this website. Manoj will confirm everything on WhatsApp.',
   attachPhotoNote: 'Please attach your photo in the chat.',
   step1: {
-    label: 'Step 1 of 3',
-    heading: 'Your photo',
-    slotLabel: 'Your photo will appear here',
-    uploadButton: 'Choose your photo',
-    changeButton: 'Change photo',
-    removeButton: 'Remove photo',
-    optionalNote: 'Optional — you can also send your photo directly in WhatsApp.',
-    acceptedTypesNote: 'JPG, PNG, WebP or HEIC.',
-    privacyNote: 'Your photo stays on your device. It is never uploaded to any server.',
-    invalidTypeError: 'Please choose a JPG, PNG, WebP, or HEIC photo.',
-    previewUnavailableNote:
-      "Your device couldn't preview this photo format, but you can still continue and attach it in WhatsApp.",
-    largePhotoNote:
-      'Large photo selected. Preview stays on your device — you can continue even if it loads slowly.',
-    continueButton: 'Continue',
-  },
-  step2: {
-    label: 'Step 2 of 3',
+    label: 'Step 1 of 2',
+    tabTitle: 'Order details',
     heading: 'Order details',
-    changePhoto: 'Change photo',
-    addPhoto: 'Add photo',
-    slotLabel: '[PHOTO: thread preview]',
-    noPhotoLabel: 'No photo added yet',
     occasionLabel: 'Occasion',
-    occasionRequiredError: 'Please choose an occasion so Manoj knows the vibe.',
     occasions: [
       'For Your Partner',
       'Anniversary',
@@ -485,34 +474,24 @@ export const ORDER_FORM = {
       'Other',
     ],
     sizeLabel: 'Portrait (24 inch)',
-    sizeRequiredError: 'Please choose a portrait option to continue.',
     sizes: ['1 Person', 'Couple', '3 or More People'],
-    dateLabel: 'Preferred date',
-    dateHelperNote: 'Manoj will confirm if this date is possible.',
-    urgentHelperNote: 'Need it sooner? Message us. Urgent orders have a small extra charge.',
-    optionalTag: '(optional)',
-    pastDateError: 'Please pick a future date.',
     messageLabel: 'Gift message',
     messageMaxLength: 200,
     messagePlaceholder: 'Write a note to tuck inside...',
     giftCardScript: 'For You',
-    backButton: 'Back',
-    continueButton: 'Continue',
+    nextButton: 'Next',
   },
-  step3: {
-    label: 'Step 3 of 3',
-    heading: 'Finish your order',
+  step2: {
+    label: 'Step 2 of 2',
+    tabTitle: 'Your details',
+    heading: 'Your details',
     nameLabel: 'Your name',
     namePlaceholder: 'Enter your name',
-    nameRequiredError: 'Please enter your name.',
     cityLabel: 'Your city',
     cityPlaceholder: 'Enter your city',
-    cityRequiredError: 'Please enter your city.',
     summaryEyebrow: 'ORDER SUMMARY',
-    summaryEmptyOccasion: 'Choose occasion',
-    summaryEmptySize: 'Choose portrait',
-    summarySlotLabel: '[PHOTO: preview]',
-    summaryNoPhoto: 'Attach in chat',
+    summaryEmptyState: 'No details added yet. You can share them on WhatsApp.',
+    editLinkLabel: 'Edit',
     summaryRows: {
       occasion: { label: 'Occasion' },
       size: { label: 'Portrait' },
@@ -520,7 +499,6 @@ export const ORDER_FORM = {
       advance: { label: 'Advance (paid after Manoj confirms on WhatsApp)' },
       balance: { label: 'Pay on delivery' },
       customPrice: { label: 'Price confirmed on WhatsApp' },
-      date: { label: 'Preferred date' },
       message: { label: 'Gift message' },
     },
     submitButton: 'Send my order on WhatsApp',
@@ -535,10 +513,11 @@ export const ORDER_FORM = {
   },
   whatsappTemplate: {
     greeting: "Hi Manoj! I'd like to order a handmade thread portrait.",
+    emptyMessage:
+      "Hi Manoj! I'd like to order a handmade thread portrait. I'll attach my photo here. Please share the details.",
     detailsHeading: '*Order details*',
     occasionPrefix: 'Occasion:',
     sizePrefix: 'Portrait:',
-    datePrefix: 'Preferred date:',
     messagePrefix: 'Gift message:',
     fromHeading: '*From*',
     namePrefix: 'Name:',
@@ -583,12 +562,12 @@ export const FAQ = {
     {
       id: 'delivery-time',
       question: 'How long does it take?',
-      answer: 'Tell us the date you need it, and Manoj will confirm on WhatsApp before you pay.',
+      answer: 'Tell us on WhatsApp when you need it, and Manoj will confirm before you pay.',
     },
     {
       id: 'shipping',
       question: 'Where do you deliver?',
-      answer: 'We deliver all over India, and home delivery is free. Urgent orders have a small extra charge.',
+      answer: 'We deliver all over India. Manoj will confirm the delivery details on WhatsApp before you pay.',
     },
     {
       id: 'payment',

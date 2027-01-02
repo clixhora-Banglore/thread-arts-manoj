@@ -105,11 +105,7 @@ export function App() {
 
   const handleSelectOccasion = (occasion: string) => {
     updateOrderData({ occasion });
-    scrollToOrder();
-  };
-
-  const handleSelectSize = (size: string) => {
-    updateOrderData({ size });
+    setOrderStep(1);
     scrollToOrder();
   };
 
@@ -139,9 +135,9 @@ export function App() {
           <Process />
           <RealThreadStrip />
           <Reactions />
-          {SECTIONS.showReviews && <Reviews />}
           <MeetManoj />
-          <Sizes selectedSize={orderData.size} onSelectSize={handleSelectSize} />
+          <Sizes />
+          {SECTIONS.showReviews && <Reviews />}
           <OrderForm
             data={orderData}
             step={orderStep}

@@ -9,9 +9,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function getAvailableImages() {
   const imagesDir = path.resolve(__dirname, 'public/images');
   if (!fs.existsSync(imagesDir)) return [];
-  return fs
-    .readdirSync(imagesDir)
-    .filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file));
+  const results = [];
+  for (const file of fs.readdirSync(imagesDir)) {
+    if (/\.(jpe?g|png|webp|avif)$/i.test(file)) {
+      results.push(file);
+    }
+  }
+  const plansDir = path.join(imagesDir, 'plans');
+  if (fs.existsSync(plansDir)) {
+    for (const file of fs.readdirSync(plansDir)) {
+      if (/\.(jpe?g|png|webp|avif)$/i.test(file)) {
+        results.push(`plans/${file}`);
+      }
+    }
+  }
+  return results;
 }
 
 function readSiteConfig() {

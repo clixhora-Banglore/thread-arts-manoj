@@ -190,11 +190,18 @@ if (fs.existsSync(DIST_DIR)) {
 // 3. Check all required images from photos.config.json exist in public/images/
 for (const slot of Object.keys(photoConfig)) {
   if (slot.startsWith('_')) continue;
+  // Process images were removed in the client update (text-only 4-step row)
+  if (slot.startsWith('process-')) continue;
   if (!slotHasImage(slot)) {
     if (hiddenSlots.has(slot)) continue;
     issues.missingPhotos.push(`public/images/${slot}.jpg (see IMAGES.md)`);
   }
 }
+
+if (!fs.existsSync(path.join(IMAGES_DIR, 'reviews', 'reviews.json'))) {
+  issues.missingPhotos.push('public/images/reviews/reviews.json');
+}
+waiting.push('Plan card photos (plan-1-person.webp, plan-couple.webp, plan-group.webp) are currently turned off in src/content.ts — showing plain ivory squares');
 
 if (!fs.existsSync(path.join(ROOT, 'public', 'og-image.png'))) {
   issues.missingPhotos.push('public/og-image.png (1200x630 share image)');
@@ -204,7 +211,7 @@ if (!fs.existsSync(path.join(ROOT, 'public', 'og-image.png'))) {
 const confirmed = [
   'WhatsApp number confirmed: 8749041522',
   'One size (24 inch) portrait pricing confirmed: 1 Person ₹4,999 (was ₹8,000), Couple ₹6,499, 3+ Ask on WhatsApp',
-  'Included items & free home delivery all over India confirmed (urgent orders: small extra charge)',
+  'Included items & pan-India delivery confirmed (urgent orders: small extra charge)',
   'Payment confirmed: ₹500 advance, rest cash on delivery (website takes no payment)',
   'Damage replacement guarantee & FAQ answers confirmed',
 ];

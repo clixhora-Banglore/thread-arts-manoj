@@ -1,95 +1,126 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROCESS } from '../content';
-import { prefersReducedMotion, runWhenIdle } from '../utils/motion';
-import { ImageSlot } from './ImageSlot';
+import { prefersReducedMotion } from '../utils/motion';
 import { ThreadUnderline } from './ThreadMotif';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function ThreadCircle({ step }: { step: number }) {
-  const svgRef = useRef<SVGSVGElement>(null);
+const DESKTOP_WAVE_PATH =
+  'M144 34C250 -44 350 112 456 34C556 -44 644 112 744 34C850 -44 950 112 1056 34';
 
+export function Process() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const desktopClipRectRef = useRef<SVGRectElement>(null);
+  const mobileClipRectRef = useRef<SVGRectElement>(null);
+  const circleRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const textRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [mobileLineHeight, setMobileLineHeight] = useState(260);
+
+  // Measure exact vertical span from circle 1 centre to circle 4 centre so the dashed line always stops at circle 4
   useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || prefersReducedMotion()) return;
+    const updateLineHeight = () => {
+      const c1 = circleRefs.current[0];
+      const c4 = circleRefs.current[3];
+      if (!c1 || !c4 || !gridRef.current) return;
+      const gTop = gridRef.current.getBoundingClientRect().top;
+      const r1 = c1.getBoundingClientRect();
+      const r4 = c4.getBoundingClientRect();
+      const startY = r1.top - gTop + r1.height / 2;
+      const endY = r4.top - gTop + r4.height / 2;
+      if (endY > startY) {
+        setMobileLineHeight(Math.round(endY - startY));
+      }
+    };
 
-    let tween: gsap.core.Tween | null = null;
-    const cancel = runWhenIdle(() => {
-      const lines = Array.from(svg.querySelectorAll('line'));
-      gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
-      tween = gsap.to(lines, {
-        strokeDashoffset: 0,
-        duration: 0.45,
-        stagger: 0.08,
-        ease: 'power2.out',
+    updateLineHeight();
+    window.addEventListener('resize', updateLineHeight);
+    const fontsReady = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts?.ready;
+    if (fontsReady) {
+      void fontsReady.then(updateLineHeight);
+    }
+    return () => window.removeEventListener('resize', updateLineHeight);
+  }, []);
+
+  // Reveal thread from step 1 to step 4 over ~1.5s while keeping dashes intact; pop circles & fade text as reached.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const circles = circleRefs.current.filter((el): el is HTMLDivElement => el !== null);
+      const texts = textRefs.current.filter((el): el is HTMLDivElement => el !== null);
+      const isDesktop = window.innerWidth >= 1024;
+      const clipRect = isDesktop ? desktopClipRectRef.current : mobileClipRectRef.current;
+
+      if (clipRect) {
+        gsap.set(clipRect, isDesktop ? { attr: { width: 0 } } : { attr: { height: 0 } });
+      }
+      gsap.set(circles, { opacity: 0, scale: 0.72 });
+      gsap.set(texts, { opacity: 0, y: 10 });
+
+      const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: svg,
-          start: 'top 86%',
+          trigger: section,
+          start: 'top 80%',
           once: true,
         },
       });
-    }, 150);
 
-    return () => {
-      cancel();
-      tween?.scrollTrigger?.kill();
-      tween?.kill();
-    };
+      if (clipRect) {
+        tl.to(
+          clipRect,
+          {
+            attr: isDesktop ? { width: 1200 } : { height: 1200 },
+            duration: 1.5,
+            ease: 'power1.inOut',
+          },
+          0,
+        );
+      }
+
+      const popTimes = [0.05, 0.48, 0.92, 1.32];
+      circles.forEach((circle, i) => {
+        const t = popTimes[i] ?? i * 0.4;
+        tl.to(
+          circle,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.36,
+            ease: 'back.out(1.6)',
+          },
+          t,
+        );
+        if (texts[i]) {
+          tl.to(
+            texts[i],
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.35,
+              ease: 'power2.out',
+            },
+            t + 0.14,
+          );
+        }
+      });
+    }, section);
+
+    return () => ctx.revert();
+    // Only run once on mount; height measurement still keeps the line exact on resize
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div
-      className={`relative shrink-0 w-11 h-11 rounded-full bg-surface flex items-center justify-center overflow-hidden ${
-        step === 4
-          ? 'border border-ink shadow-step-dense'
-          : 'border border-ink-subtle shadow-step'
-      }`}
-    >
-      <svg ref={svgRef} className="absolute inset-0 w-full h-full" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        {step >= 1 && (
-          <>
-            <line pathLength={1} x1="12" y1="6" x2="36" y2="28" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
-            <line pathLength={1} x1="8" y1="22" x2="34" y2="10" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.35 + (step - 1) * 0.1} />
-          </>
-        )}
-        {step >= 2 && (
-          <>
-            <line pathLength={1} x1="16" y1="4" x2="28" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
-            <line pathLength={1} x1="4" y1="18" x2="40" y2="24" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.45 + (step - 2) * 0.1} />
-          </>
-        )}
-        {step >= 3 && (
-          <>
-            <line pathLength={1} x1="30" y1="4" x2="12" y2="40" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
-            <line pathLength={1} x1="8" y1="36" x2="38" y2="16" stroke="#111111" strokeWidth="0.7" opacity={step === 4 ? 0.7 : 0.55} />
-          </>
-        )}
-        {step >= 4 && (
-          <>
-            <line pathLength={1} x1="22" y1="2" x2="22" y2="42" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
-            <line pathLength={1} x1="2" y1="12" x2="42" y2="30" stroke="#111111" strokeWidth="0.8" opacity="0.7" />
-          </>
-        )}
-      </svg>
-      <span className="relative font-label text-label-button text-ink tabular-nums bg-surface/85 px-1.5 rounded-full">
-        {step}
-      </span>
-    </div>
-  );
-}
-
-export function Process() {
-  return (
     <section
+      ref={sectionRef}
       id={PROCESS.id}
-      className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-lg"
+      className="w-full max-w-[1200px] mx-auto px-page-margin flex flex-col gap-10 lg:gap-14"
     >
-      <h2
-        data-reveal
-        className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-balance"
-      >
+      <h2 className="font-headline text-headline-hero md:text-[44px] md:leading-[48px] text-ink text-left lg:text-center text-balance">
         {PROCESS.headlineStart}{' '}
         <span className="relative inline-block">
           <em className="italic font-normal">{PROCESS.headlineAccent}</em>
@@ -97,48 +128,90 @@ export function Process() {
         </span>
       </h2>
 
-      {/* Vertical timeline joined by a subtle purple thread on mobile; 2x2 grid on desktop */}
-      <div className="relative flex flex-col lg:grid lg:grid-cols-2 gap-gutter-lg">
-        <div
-          className="lg:hidden pointer-events-none absolute left-[21px] top-6 bottom-6 w-[1.5px] bg-thread-purple/35"
+      <div
+        ref={gridRef}
+        className="relative flex flex-col gap-[30px] lg:grid lg:grid-cols-4 lg:gap-4 xl:gap-6"
+      >
+        {/* DESKTOP: smooth wavy dashed thread behind the 4 circles */}
+        <svg
+          className="hidden lg:block pointer-events-none absolute top-0 left-0 w-full h-[68px] overflow-visible z-0"
+          viewBox="0 0 1200 68"
+          preserveAspectRatio="none"
+          fill="none"
           aria-hidden="true"
-        />
+        >
+          <defs>
+            <clipPath id="process-wave-clip">
+              <rect ref={desktopClipRectRef} x="0" y="-40" width="1200" height="148" />
+            </clipPath>
+          </defs>
+          <path
+            d={DESKTOP_WAVE_PATH}
+            stroke="#B98BE0"
+            strokeWidth="2"
+            strokeDasharray="8 7"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            clipPath="url(#process-wave-clip)"
+          />
+        </svg>
 
-        {PROCESS.steps.map((step) => (
-          <div key={step.number} className="relative flex items-start gap-gutter-md">
-            <div className="relative z-10">
-              <ThreadCircle step={step.number} />
+        {/* PHONES & TABLETS: straight dashed thread joining circles and stopping at circle 4 */}
+        <svg
+          className="lg:hidden pointer-events-none absolute top-[28px] left-[27px] w-[2px] overflow-visible z-0"
+          style={{ height: `${mobileLineHeight}px` }}
+          viewBox={`0 0 2 ${Math.max(1, mobileLineHeight)}`}
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="process-vert-clip">
+              <rect ref={mobileClipRectRef} x="-4" y="0" width="10" height={mobileLineHeight + 20} />
+            </clipPath>
+          </defs>
+          <line
+            x1="1"
+            y1="0"
+            x2="1"
+            y2={mobileLineHeight}
+            stroke="#B98BE0"
+            strokeWidth="2"
+            strokeDasharray="8 7"
+            strokeLinecap="round"
+            clipPath="url(#process-vert-clip)"
+          />
+        </svg>
+
+        {PROCESS.steps.map((step, index) => (
+          <div
+            key={step.number}
+            className="relative flex items-start gap-5 lg:flex-col lg:items-center lg:text-center lg:gap-5"
+          >
+            {/* Gradient circle: 56px phone/tablet, 68px desktop, 6px ivory ring, soft purple shadow, Manrope 600 white number */}
+            <div
+              ref={(el) => {
+                circleRefs.current[index] = el;
+              }}
+              className="relative z-10 shrink-0 w-14 h-14 lg:w-[68px] lg:h-[68px] rounded-full bg-[linear-gradient(135deg,#8B2FC9_0%,#D63384_100%)] ring-[6px] ring-[#FAF6F0] shadow-[0_10px_26px_rgba(139,47,201,0.28)] flex items-center justify-center"
+            >
+              <span className="font-label font-semibold text-[22px] lg:text-[26px] leading-none text-white tabular-nums select-none">
+                {step.number}
+              </span>
             </div>
 
-            <article
-              data-reveal
-              className="card-lift flex-1 bg-surface rounded-card border border-dashed border-ink-subtle p-gutter-md shadow-card flex flex-col gap-gutter-sm h-full"
+            <div
+              ref={(el) => {
+                textRefs.current[index] = el;
+              }}
+              className="flex-1 min-w-0 pt-0.5 lg:pt-0 flex flex-col gap-1.5 lg:items-center"
             >
-              <div className="w-full aspect-[16/9] max-h-48 rounded-md overflow-hidden bg-surface-warm">
-                <ImageSlot
-                  file={step.image.file}
-                  alt={step.image.alt}
-                  slotLabel={step.image.slotLabel}
-                  className="w-full h-full rounded-md"
-                />
-              </div>
-              <h3 className="font-headline text-headline-card text-ink">{step.title}</h3>
-              <p className="font-body text-body-md text-ink-muted text-pretty">
+              <h3 className="font-headline text-[21px] leading-[27px] lg:text-[19px] xl:text-[22px] lg:leading-[28px] text-ink lg:whitespace-nowrap">
+                {step.title}
+              </h3>
+              <p className="font-body text-[16px] leading-[24px] text-[#4A4A4A] lg:max-w-[250px] text-balance">
                 {step.description}
               </p>
-              {step.badges && step.badges.length > 0 && (
-                <div className="flex flex-wrap gap-gutter-xs pt-gutter-xs">
-                  {step.badges.map((badge) => (
-                    <span
-                      key={badge}
-                      className="px-gutter-sm py-gutter-xs rounded-pill border border-dashed border-ink-subtle bg-ivory font-label text-body-md text-ink"
-                    >
-                      {badge}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </article>
+            </div>
           </div>
         ))}
       </div>

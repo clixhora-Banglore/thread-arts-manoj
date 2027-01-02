@@ -3,72 +3,18 @@ import { ORDER_FORM, SITE, SIZES, type SizeOption } from '../content';
 export interface OrderData {
   occasion: string;
   size: string;
-  preferredDate: string;
   giftMessage: string;
   name: string;
   city: string;
-  photoFileName: string;
-  photoPreviewUrl: string | null;
-  photoPreviewFailed: boolean;
-  photoIsLarge: boolean;
 }
 
 export const INITIAL_ORDER_DATA: OrderData = {
   occasion: '',
   size: '',
-  preferredDate: '',
   giftMessage: '',
   name: '',
   city: '',
-  photoFileName: '',
-  photoPreviewUrl: null,
-  photoPreviewFailed: false,
-  photoIsLarge: false,
 };
-
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-  'image/heif',
-  'image/heic-sequence',
-  'image/heif-sequence',
-]);
-
-const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|heic|heif)$/i;
-
-export const LARGE_PHOTO_BYTES = 10 * 1024 * 1024;
-
-export function isAcceptedPhotoFile(file: File): boolean {
-  const type = file.type.toLowerCase();
-  if (ALLOWED_MIME_TYPES.has(type)) return true;
-  if (type === '' || type === 'application/octet-stream') {
-    return ALLOWED_EXTENSIONS.test(file.name);
-  }
-  return false;
-}
-
-/** Local YYYY-MM-DD shifted forward by `daysAhead` (avoids UTC offset shifting dates in IST). */
-export function getMinDateIso(daysAhead: number = ORDER_FORM.minimumDaysNeeded): string {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() + daysAhead);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-export function isTooEarlyDate(dateStr: string): boolean {
-  if (!dateStr) return false;
-  return dateStr < getMinDateIso();
-}
-
-export function getTooEarlyDateMessage(): string {
-  return ORDER_FORM.step2.pastDateError;
-}
 
 export function formatInr(amount: number): string {
   return `₹${amount.toLocaleString('en-IN')}`;
@@ -143,19 +89,6 @@ export function clampGraphemes(text: string, max: number): string {
   return graphemes.length <= max ? text : graphemes.slice(0, max).join('');
 }
 
-export function formatDisplayDate(dateStr: string): string {
-  if (!dateStr) return '';
-  const parts = dateStr.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
-  const [year, month, day] = parts;
-  const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
 export function buildWhatsAppMessage(data: OrderData): string {
   const t = ORDER_FORM.whatsappTemplate;
   const detailLines: string[] = [];
@@ -164,9 +97,6 @@ export function buildWhatsAppMessage(data: OrderData): string {
   if (data.size.trim()) {
     detailLines.push(`${t.sizePrefix} ${formatPortraitForMessage(data.size)}`);
   }
-  if (data.preferredDate.trim()) {
-    detailLines.push(`${t.datePrefix} ${formatDisplayDate(data.preferredDate.trim())}`);
-  }
   if (data.giftMessage.trim()) {
     detailLines.push(`${t.messagePrefix}\n${data.giftMessage.trim()}`);
   }
@@ -174,6 +104,10 @@ export function buildWhatsAppMessage(data: OrderData): string {
   const fromLines: string[] = [];
   if (data.name.trim()) fromLines.push(`${t.namePrefix} ${data.name.trim()}`);
   if (data.city.trim()) fromLines.push(`${t.cityPrefix} ${data.city.trim()}`);
+
+  if (detailLines.length === 0 && fromLines.length === 0) {
+    return t.emptyMessage;
+  }
 
   const sections: string[] = [t.greeting];
   if (detailLines.length > 0) {
